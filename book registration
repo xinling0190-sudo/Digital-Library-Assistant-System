@@ -1,0 +1,745 @@
+from tkinter import *
+
+# ==================================================
+# PART 1: CLASS AND INHERITANCE
+# ==================================================
+
+# It stores the common record ID for library records.
+class LibraryRecord:
+
+    def __init__(self, record_id):
+
+        # Store the record ID as a private data field.
+        self.__record_id = record_id
+
+    # Return the record ID.
+    def get_record_id(self):
+        return self.__record_id
+
+# It inherits the LibraryRecord class.
+class Book(LibraryRecord):
+
+    def __init__(self, book_id, title, author, category):
+
+        # Call the constructor of the LibraryRecord class.
+        super().__init__(book_id)
+
+        # Store book information as private data fields.
+        self.__title = title
+        self.__author = author
+        self.__category = category
+
+    # Getter methods to access privat e data fields.
+
+    def get_title(self):
+        return self.__title
+
+    def get_author(self):
+        return self.__author
+
+    def get_category(self):
+        return self.__category
+
+    # Setter method to update book information.
+    def set_details(self, title, author, category):
+
+        self.__title = title
+        self.__author = author
+        self.__category = category
+
+    # Convert book information into a text record.
+    def to_file_string(self):
+
+        # Use a tuple to organize the book information.
+        book_info = (
+            self.get_record_id(),
+            self.__title,
+            self.__author,
+            self.__category
+        )
+
+        # Join the information using the | separator.
+        return "|".join(book_info)
+
+    # Return all book information for display.
+    def display_info(self):
+
+        return (
+            "Book ID: " + self.get_record_id() +
+            "\nTitle: " + self.__title +
+            "\nAuthor: " + self.__author +
+            "\nCategory: " + self.__category
+        )
+
+# ==================================================
+# PART 2: FILE PROCESSING
+# ==================================================
+
+# This function loads all book records from books.txt.
+def load_books():
+
+    # Create an empty list to store book objects.
+    books = []
+
+    # Try to open the file for reading.
+    try:
+        with open("books.txt", "r") as file:
+
+            # Read the file one line at a time.
+            for line in file:
+
+                # Remove the newline and separate the information.
+                data = line.strip().split("|")
+
+                # Check whether the record contains four fields.
+                if len(data) == 4:
+
+                    # Create a Book object using the saved information.
+                    book = Book(data[0],data[1],data[2], data[3])
+
+                    # Add the book object into the list.
+                    books.append(book)
+
+    # Handle the situation when the file does not exist.
+    except FileNotFoundError:
+        pass
+    return books
+
+# This function saves all book records into books.txt.
+def save_books(books):
+    try:
+        # Open the file in write mode.
+        with open("books.txt", "w") as file:
+
+            # Write each book record into the file.
+            for book in books:
+                file.write(book.to_file_string() + "\n")
+        return True
+
+    # Handle file writing errors.
+    except OSError:
+        return False
+
+# ==================================================
+# PART 3: BOOK REGISTRATION MODULE
+# ==================================================
+
+# This function opens the Book Registration window.
+def open_book_registration():
+
+    # Create a new window for book registration.
+    registration_window = Toplevel(root)
+    registration_window.title("Book Registration")
+    registration_window.geometry("950x750")
+    registration_window.config(bg="#F4F8FC")
+
+    # Create a frame to organize the widgets.
+    frame = Frame(registration_window, bg="#F4F8FC")
+    frame.pack(fill="both", expand=True, padx=25, pady=15)
+
+    # Display the registration title.
+    title_label = Label(
+        frame,
+        text="BOOK REGISTRATION",
+        font=("Arial", 18, "bold"),
+        bg="#DCEBFA",
+        fg="#1E3A5F",
+        padx=15,
+        pady=12
+    )
+
+    title_label.pack(fill="x", pady=(0, 12))
+
+    # Book Information, Create a frame to organize book information.
+    input_frame = Frame(frame, bg="#FFFFFF", padx=15, pady=12)
+    input_frame.pack(fill="x", pady=5)
+
+    # Display the Book Information heading.
+    Label(
+        input_frame,
+        text="BOOK INFORMATION",
+        font=("Arial", 12, "bold"),
+        bg="#FFFFFF",
+        fg="#1E3A5F"
+    ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
+
+    # Book ID input
+    Label(
+        input_frame,
+        text="Book ID:",
+        bg="#FFFFFF",
+        fg="#1E3A5F",
+        font=("Arial", 10, "bold")
+    ).grid(row=1, column=0, sticky="w", pady=5)
+
+    book_id_entry = Entry(input_frame, width=50, relief="solid", bd=1)
+    book_id_entry.grid(row=1, column=1, sticky="ew", pady=5,ipady=4)
+
+    # Book Title input
+    Label(
+        input_frame,
+        text="Book Title:",
+        bg="#FFFFFF",
+        fg="#1E3A5F",
+        font=("Arial", 10, "bold")
+    ).grid(row=2, column=0, sticky="w", pady=5)
+
+    title_entry = Entry(input_frame, width=50, relief="solid", bd=1)
+    title_entry.grid(row=2, column=1, sticky="ew", pady=5, ipady=4)
+
+    # Author Name input
+    Label(
+        input_frame,
+        text="Author:",
+        bg="#FFFFFF",
+        fg="#1E3A5F",
+        font=("Arial", 10, "bold")
+    ).grid(row=3, column=0, sticky="w", pady=5)
+
+    author_entry = Entry(input_frame, width=50, relief="solid", bd=1)
+    author_entry.grid(row=3, column=1, sticky="ew", pady=5, ipady=4)
+
+    # Book Category input
+    Label(
+        input_frame,
+        text="Category:",
+        bg="#FFFFFF",
+        fg="#1E3A5F",
+        font=("Arial", 10, "bold")
+    ).grid(row=4, column=0, sticky="w", pady=5)
+
+    category_entry = Entry(input_frame, width=50, relief="solid", bd=1)
+    category_entry.grid(row=4, column=1, sticky="ew", pady=5, ipady=4)
+
+    input_frame.grid_columnconfigure(1, weight=1)
+
+    # Display messages to the user.
+    status_label = Label(
+        frame,
+        text="Enter book information below.",
+        bg="#F4F8FC",
+        fg="#1E3A5F",
+        font=("Arial", 10)
+    )
+
+    status_label.pack(fill="x", pady=8)
+
+    # Book Records, Create a frame to organize the book records.
+    output_frame = Frame(frame, bg="#FFFFFF", padx=10, pady=10)
+    output_frame.pack(fill="both", expand=True, pady=5)
+
+    # Display the Book Records heading.
+    Label(
+        output_frame,
+        text="BOOK RECORDS",
+        font=("Arial", 12, "bold"),
+        bg="#FFFFFF",
+        fg="#1E3A5F"
+    ).pack(anchor="w", pady=(0, 5))
+
+    # Create a text area to display book records.
+    output = Text(
+        output_frame,
+        width=70,
+        height=12,
+        bg="#FFFFFF",
+        fg="#1E3A5F",
+        font=("Arial", 10),
+        wrap="word",
+        relief="solid", 
+        bd=1
+    )
+
+    output.pack(fill="both", expand=True)
+
+    # This function clears all input fields.
+    def clear_fields():
+
+        book_id_entry.delete(0, END)
+        title_entry.delete(0, END)
+        author_entry.delete(0, END)
+        category_entry.delete(0, END)
+
+        status_label.config(text="Input fields cleared.")
+
+    # This function gets and checks the information entered by the user.
+    def get_book_details():
+
+        book_id = book_id_entry.get().strip()
+        title = title_entry.get().strip()
+        author = author_entry.get().strip()
+        category = category_entry.get().strip()
+
+        # Check whether any required field is empty.
+        if (book_id == "" or title == "" or
+                author == "" or category == ""):
+
+            status_label.config(text="Please fill in all fields.")
+            return None
+
+        # Prevent the separator from affecting the file format.
+        if ("|" in book_id or "|" in title or
+                "|" in author or "|" in category):
+
+            status_label.config(text="Please do not enter | in the fields.")
+            return None
+
+        # Return all book information as a tuple.
+        return book_id, title, author, category
+
+    # This function finds a book using its Book ID.
+    def find_book(book_id, books):
+
+        for book in books:
+
+            if book.get_record_id() == book_id:
+                return book
+
+        return None
+
+    # This function registers add a new book and saves its information.
+    def add_book():
+
+        details = get_book_details()
+
+        # Stop if the book information is incomplete.
+        if details is None:
+            return
+
+        book_id, title, author, category = details
+
+        # Load the existing book records.
+        books = load_books()
+
+        # Create a set to store existing Book IDs.
+        book_ids = set()
+
+        for book in books:
+            book_ids.add(book.get_record_id())
+
+        # Check whether the Book ID already exists.
+        if book_id in book_ids:
+
+            status_label.config(text="Book ID already exists.")
+            return
+
+        # Create a new Book object.
+        new_book = Book(book_id, title, author, category)
+
+        # Add the new book into the list.
+        books.append(new_book)
+
+        # Save the updated book records.
+        if save_books(books):
+            clear_fields()
+            display_books()
+            status_label.config(text="Book registered successfully!")
+        else:
+            status_label.config(text="Unable to save book records.")
+
+    # This function displays/view all registered books.
+    def display_books():
+
+        books = load_books()
+
+        # Clear the previous displayed information.
+        output.delete("1.0", END)
+
+        # Check whether the book list is empty.
+        if len(books) == 0:
+            output.insert(END, "No registered books found.")
+        else:
+            # Display each book record.
+            for book in books:
+
+                output.insert(END, book.display_info())
+                output.insert(END, "\n" + "-" * 45 + "\n")
+
+        status_label.config(text="Book records displayed.")
+
+    # This function searches for a book using its Book ID.
+    def search_book():
+
+        book_id = book_id_entry.get().strip()
+
+        if book_id == "":
+
+            status_label.config(text="Please enter Book ID.")
+            return
+
+        books = load_books()
+
+        # Find the book using the Book ID.
+        book = find_book(book_id, books)
+
+        output.delete("1.0", END)
+
+        if book is None:
+            status_label.config(text="Book not found.")
+        else:
+            # Display the information in the input fields.
+            title_entry.delete(0, END)
+            title_entry.insert(0, book.get_title())
+
+            author_entry.delete(0, END)
+            author_entry.insert(0, book.get_author())
+
+            category_entry.delete(0, END)
+            category_entry.insert(0, book.get_category())
+
+            # Display the complete book information.
+            output.insert(END, book.display_info())
+
+            status_label.config(text="Book found successfully.")
+
+    # This function updates the information of an existing book.
+    def update_book():
+
+        details = get_book_details()
+
+        if details is None:
+            return
+
+        book_id, title, author, category = details
+
+        books = load_books()
+
+        # Find the book that needs to be updated.
+        book = find_book(book_id, books)
+
+        if book is None:
+
+            status_label.config(text="Book not found.")
+            return
+
+        # Update the book information.
+        book.set_details(title, author, category)
+
+        # Save the updated records.
+        if save_books(books):
+
+            display_books()
+            status_label.config(text="Book updated successfully!")
+
+        else:
+
+            status_label.config(text="Unable to update book.")
+
+    # This function deletes a book using its Book ID.
+    def delete_book():
+
+        book_id = book_id_entry.get().strip()
+
+        if book_id == "":
+
+            status_label.config(text="Please enter Book ID.")
+            return
+
+        books = load_books()
+
+        # Check whether the book exists.
+        book = find_book(book_id, books)
+
+        if book is None:
+
+            status_label.config(text="Book not found.")
+            return
+
+        # Create a new list without the selected book.
+        updated_books = []
+
+        for current_book in books:
+
+            if current_book.get_record_id() != book_id:
+                updated_books.append(current_book)
+
+        # Save the updated list.
+        if save_books(updated_books):
+
+            clear_fields()
+            display_books()
+
+            status_label.config(text="Book deleted successfully!")
+
+        else:
+
+            status_label.config(text="Unable to delete book.")
+
+    # Create a frame to organize the buttons.
+    button_frame = Frame(frame, bg="#F4F8FC")
+    button_frame.pack(fill="x", pady=8)
+
+    # Button to register a new book.
+    Button(
+        button_frame,
+        text="Add",
+        width=18,
+        command=add_book,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=0, column=0, padx=5, pady=5, sticky="ew")
+
+    # Button to delete a book.
+    Button(
+        button_frame,
+        text="Delete",
+        width=18,
+        command=delete_book,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=0, column=1, padx=5, pady=5, sticky="ew")
+
+    # Button to search for a book.
+    Button(
+        button_frame,
+        text="Search",
+        width=18,
+        command=search_book,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=0, column=2, padx=5, pady=5, sticky="ew")
+
+    # Button to update book information.
+    Button(
+        button_frame,
+        text="Update",
+        width=18,
+        command=update_book,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=1, column=0, padx=5, pady=5, sticky="ew")
+
+    # Button to display all registered books.
+    Button(
+        button_frame,
+        text="View",
+        width=18,
+        command=display_books,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=1, column=1, padx=5, pady=5, sticky="ew")
+
+    # Button to clear all input fields.
+    Button(
+        button_frame,
+        text="Clear",
+        width=18,
+        command=clear_fields,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=1, column=2, padx=5, pady=5, sticky="ew")
+
+    button_frame.grid_columnconfigure(0, weight=1)
+    button_frame.grid_columnconfigure(1, weight=1)
+    button_frame.grid_columnconfigure(2, weight=1)
+
+    # Button to go back to the main menu.
+    Button(
+        frame,
+        text="Back to Main Menu",
+        width=40,
+        command=registration_window.destroy,
+        bg="#DCEBFA",
+        fg="#1E3A5F",
+        activebackground="#B8D5F0",
+        relief="flat",
+        pady=9
+    ).pack(fill="x", pady=5)
+
+# ==================================================
+# PART 4: MAIN MENU
+# ==================================================
+
+# This function displays the main menu of the system.
+def main():
+
+    # Declare root as a global variable.
+    global root
+
+    # Create the main application window.
+    root = Tk()
+
+    # Set the window title and size.
+    root.title("Digital Library Assistant System")
+    root.geometry("550x600")
+
+    # Set the background colour.
+    root.config(bg="#F4F8FC")
+
+    # Create a frame to organize the menu widgets.
+    main_frame = Frame(root, bg="#F4F8FC")
+
+    main_frame.pack(padx=30, pady=20)
+
+    # Display the system title.
+    title_label = Label(
+        main_frame,
+        text="DIGITAL LIBRARY",
+        font=("Arial", 22, "bold"),
+        fg="#1E3A5F",
+        bg="#DCEBFA",
+        padx=10,
+        pady=12
+    )
+
+    title_label.grid(row=0, column=0, pady=5)
+
+    # Display the system subtitle.
+    subtitle_label = Label(
+        main_frame,
+        text="LIBRARY ASSISTANT SYSTEM",
+        font=("Arial", 11),
+        bg="#F4F8FC",
+        fg="#1E3A5F"
+    )
+
+    subtitle_label.grid(row=1, column=0, pady=5)
+
+    # Display the Main Menu heading.
+    Label(
+        main_frame,
+        text="MAIN MENU",
+        font=("Arial", 16, "bold"),
+        bg="#F4F8FC",
+        fg="#1E3A5F"
+    ).grid(row=2, column=0, pady=15)
+
+    # 1. Book Registration
+    Button(
+        main_frame,
+        text="1. Book Registration",
+        width=35,
+        command=open_book_registration,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=3, column=0, pady=6)
+
+    # 2. Book Search & Borrowing
+    def open_search_borrowing():
+
+        status_label.config(
+            text="Book Search & Borrowing module is not connected yet."
+        )
+
+    Button(
+        main_frame,
+        text="2. Book Search & Borrowing",
+        width=35,
+        command=open_search_borrowing,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=4, column=0, pady=6)
+
+    # 3. Book Return Management
+    def open_book_return():
+
+        status_label.config(
+            text="Book Return Management module is not connected yet."
+        )
+
+    Button(
+        main_frame,
+        text="3. Book Return Management",
+        width=35,
+        command=open_book_return,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=5, column=0, pady=6)
+
+    # 4. Library Inventory Management
+    def open_inventory():
+
+        status_label.config(
+            text="Library Inventory Management module is not connected yet."
+        )
+
+    Button(
+        main_frame,
+        text="4. Library Inventory Management",
+        width=35,
+        command=open_inventory,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=6, column=0, pady=6)
+
+    # 5. Library Summary & Reporting
+    def open_library_summary():
+
+        status_label.config(
+            text="Library Summary & Reporting module is not connected yet."
+        )
+
+    Button(
+        main_frame,
+        text="5. Library Summary & Reporting",
+        width=35,
+        command=open_library_summary,
+        bg="#B8D5F0",
+        fg="#1E3A5F",
+        activebackground="#DCEBFA",
+        relief="flat",
+        pady=8
+    ).grid(row=7, column=0, pady=6)
+
+    # Display a welcome message.
+    status_label = Label(
+        main_frame,
+        text="Welcome to Digital Library Assistant System!",
+        bg="#F4F8FC",
+        fg="#1E3A5F"
+    )
+
+    status_label.grid(row=8, column=0, pady=12)
+
+    # Create an Exit button to close the application.
+    Button(
+        main_frame,
+        text="6. Exit",
+        width=35,
+        command=root.destroy,
+        bg="#DCEBFA",
+        fg="#1E3A5F",
+        activebackground="#B8D5F0",
+        relief="flat",
+        pady=8
+    ).grid(row=9, column=0, pady=6)
+
+    # Keep the main application window running.
+    root.mainloop()
+
+# ==================================================
+# START THE PROGRAM
+# ==================================================
+
+# Call the main function to run the system.
+main()
