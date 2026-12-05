@@ -1,3 +1,8 @@
+# ==================================================
+# PART 1: IMPORTS AND PROGRAM SETTINGS
+# ==================================================
+# Import Tkinter for the interface and standard Python libraries for
+# file storage, date calculations, accurate money values, and Excel export.
 import json
 import os
 import tempfile
@@ -10,14 +15,22 @@ from xml.sax.saxutils import escape
 from zipfile import ZipFile, ZIP_DEFLATED
 
 # Small book-shaped PNG for the window icon; loaded only with Tkinter.
+# Store the book icon in the program so the window can display it
+# without requiring an additional picture file.
 BOOK_WINDOW_ICON_PNG = (
     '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'
 )
 
 # All application data is kept next to this Python file, not in the source code.
+# Locate the folder containing this Python file.
+# This allows the program to find demo_data.json when launched elsewhere.
 BASE_DIR = Path(__file__).resolve().parent
+# The library records are read from an external JSON file.
+# Change this filename only if the actual JSON file is renamed too.
 BOOK_FILE = BASE_DIR / "demo_data.json"
+# Store the loan period once so return-date calculations stay consistent.
 LOAN_DAYS = 3  # New loans must be returned within 3 days.
+# Use Decimal for currency to avoid floating-point rounding problems.
 DAILY_FINE = Decimal("0.50")
 NAVY = "#234767"
 BLUE = "#B9D7F0"
@@ -27,14 +40,22 @@ WHITE = "#FFFFFF"
 BORDER = "#C7DAEA"
 
 
+# ==================================================
+# PART 2: FILE PROCESSING AND FINE CALCULATION
+# ==================================================
+# Read stored library records, using the supplied default for a new file.
 def read_json(path, default):
     """Read a JSON file; missing files use a default, corrupt files raise an error."""
+    # If the data file is not there yet, start with the default structure.
     if not path.exists():
         return default
+    # Open the file safely and decode its JSON content.
     with path.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
+# Save data through a temporary file so an interrupted write is
+# less likely to damage the existing records.
 def write_json(path, data):
     """Save JSON safely by replacing the old file after the write completes."""
     temporary = None
@@ -43,20 +64,28 @@ def write_json(path, data):
                                          encoding="utf-8", delete=False) as file:
             temporary = Path(file.name)
             json.dump(data, file, indent=2, ensure_ascii=False)
+        # Replace the old data file only after the new one is written.
         os.replace(temporary, path)
     finally:
         if temporary is not None and temporary.exists():
             temporary.unlink()
 
 
+# Check how many calendar days a book is overdue and calculate the fine.
 def calculate_fine(due_iso, return_iso):
     """Find overdue calendar days and the fine amount, using exact Decimal money."""
     due_day = datetime.fromisoformat(due_iso).date()
     returned_day = datetime.fromisoformat(return_iso).date()
+    # A book returned on or before the due date has zero overdue days.
     days = max(0, (returned_day - due_day).days)
     return days, DAILY_FINE * days
 
 
+# ==================================================
+# PART 3: EXPORT LIBRARY DATA TO EXCEL
+# ==================================================
+# Create a real Excel workbook using the Python standard library.
+# This keeps the program free from extra third-party packages.
 def export_xlsx(file_path, sheets):
     """Write a real .xlsx workbook using only Python's standard library.
 
@@ -64,6 +93,7 @@ def export_xlsx(file_path, sheets):
     This avoids installing extra packages when only tkinter/standard library
     modules are allowed by the lecturer.
     """
+    # Convert one data value into a safe Excel XML cell.
     def xml_cell(value):
         text = "" if value is None else str(value)
         # Prevent Excel formula injection when a book title begins with =, +, - or @.
@@ -71,6 +101,7 @@ def export_xlsx(file_path, sheets):
             text = "'" + text
         return f'<c t="inlineStr"><is><t>{escape(text)}</t></is></c>'
 
+    # Build the rows and XML content for each worksheet.
     sheet_xml = []
     for rows in sheets.values():
         row_xml = []
@@ -99,6 +130,7 @@ def export_xlsx(file_path, sheets):
     workbook.append('</sheets></workbook>')
     relations.append('</Relationships>')
 
+    # The XLSX format is a ZIP package containing several XML files.
     with ZipFile(file_path, "w", ZIP_DEFLATED) as archive:
         archive.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?>'
                          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
@@ -113,9 +145,14 @@ def export_xlsx(file_path, sheets):
             archive.writestr(f'xl/worksheets/sheet{i}.xml', content)
 
 
+# ==================================================
+# PART 4: APPLICATION CLASS AND SHARED GUI HELPERS
+# ==================================================
+# Keep GUI widgets and library data together in one application object.
 class LibraryApp:
     """Manages the sidebar and the two active Member 3 modules."""
 
+    # Set up the application window, colours, tables and initial data.
     def __init__(self, root):
         self.root = root
         self.root.title("Digital Library")
@@ -131,6 +168,7 @@ class LibraryApp:
         x = max(0, (root.winfo_screenwidth() - 980) // 2)
         y = max(0, (root.winfo_screenheight() - 640) // 2)
         self.root.geometry(f"980x640+{x}+{y}")
+        # Load book and loan data once for both Module 4 and Module 5.
         self.data = self.load_data()
         self.content = None
         self.style = ttk.Style()
@@ -142,6 +180,7 @@ class LibraryApp:
         # Start directly in the main application, without a Login Page.
         self.show_app()
 
+    # Read shared book/loan records from demo_data.json and check their format.
     def load_data(self):
         """Load shared book/loan/payment data from an external JSON file."""
         try:
@@ -150,6 +189,7 @@ class LibraryApp:
             if not isinstance(result, dict) or not isinstance(result.get("books"), list) or not isinstance(result.get("loans"), list):
                 raise ValueError("Data file does not have the correct structure")
             # Prevent ID reuse if an existing file is from an earlier version.
+            # Work out the next valid M-number without reusing old Book IDs.
             highest = max([int(book.get("id", "M0")[1:]) for book in result["books"]
                            if str(book.get("id", "")).startswith("M") and str(book["id"])[1:].isdigit()] + [0])
             result["next_book_number"] = max(highest + 1, int(result.get("next_book_number", 1)))
@@ -159,6 +199,7 @@ class LibraryApp:
             self.root.destroy()
             raise SystemExit(1)
 
+    # Save the current records when another module changes shared data.
     def save_data(self):
         """Save all shared library records; report failures to the staff member."""
         try:
@@ -168,16 +209,19 @@ class LibraryApp:
             messagebox.showerror("Save Error", f"Cannot save data:\n{exc}")
             return False
 
+    # Remove existing root widgets before creating the full app layout.
     def clear(self):
         """Clear the current window before building the sidebar."""
         for widget in self.root.winfo_children():
             widget.destroy()
 
+    # Make labels with a consistent colour and font style.
     def label(self, parent, text, size=10, bold=False, bg=WHITE):
         """Create a consistent navy label for a form or content section."""
         return tk.Label(parent, text=text, bg=bg, fg=NAVY,
                         font=("Arial", size, "bold" if bold else "normal"))
 
+    # Make a reusable blue button connected to the required function.
     def button(self, parent, text, command, bg=BLUE, width=None):
         """Create a light-blue button that runs a function when clicked."""
         options = {"text": text, "command": command, "bg": bg, "fg": NAVY,
@@ -188,6 +232,10 @@ class LibraryApp:
         return tk.Button(parent, **options)
 
     # --------------------- PERMANENT SIDEBAR AND RIGHT CONTENT ---------------------
+    # ==================================================
+    # PART 5: SIDEBAR AND MAIN CONTENT AREA
+    # ==================================================
+    # Create a fixed menu on the left and a changing page on the right.
     def show_app(self):
         """Create one fixed left sidebar and one right-side content frame."""
         self.clear()
@@ -199,6 +247,7 @@ class LibraryApp:
         tk.Label(sidebar, text="▣ DIGITAL LIBRARY", bg=NAVY, fg=WHITE,
                  font=("Arial", 12, "bold"), wraplength=200).pack(padx=10, pady=(25, 6))
 
+        # Link each sidebar item to its page-opening method.
         menu = [
             ("1. Book Registration", self.show_registration),
             ("2. Search & Borrowing", self.show_borrowing),
@@ -219,6 +268,7 @@ class LibraryApp:
         self.content.pack(side="right", fill="both", expand=True, padx=18, pady=16)
         self.show_inventory()
 
+    # Clear only the right-side content, leaving the sidebar visible.
     def new_page(self, title, subtitle):
         """Replace only the right-side page, leaving the sidebar unchanged."""
         for child in self.content.winfo_children():
@@ -231,6 +281,7 @@ class LibraryApp:
         tk.Label(top, text=subtitle, bg=BLUE_LIGHT, fg=NAVY,
                  font=("Arial", 9)).pack(pady=(0, 10))
 
+    # Group related widgets inside a titled frame for clearer layout.
     def section(self, title, expand=False):
         """Make a white labelled frame to group controls or table data."""
         frame = tk.LabelFrame(self.content, text=title, bg=WHITE, fg=NAVY,
@@ -238,6 +289,7 @@ class LibraryApp:
         frame.pack(fill="both" if expand else "x", expand=expand, pady=(0, 10))
         return frame
 
+    # Create a Treeview table to present many books in an organised list.
     def table(self, parent, headers, widths=None):
         """Create a table with a vertical scrollbar; return the Treeview widget."""
         holder = tk.Frame(parent, bg=WHITE)
@@ -248,12 +300,14 @@ class LibraryApp:
             tree.heading(header, text=header)
             tree.column(header, width=(widths[i] if widths else 110),
                         minwidth=70, anchor="center", stretch=True)
+        # Let the user scroll when more rows exist than can fit on screen.
         scroll = ttk.Scrollbar(holder, orient="vertical", command=tree.yview)
         tree.configure(yscrollcommand=scroll.set)
         tree.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
         return tree
 
+    # Replace existing rows so Search and Show do not duplicate old results.
     def fill(self, tree, rows):
         """Replace table rows so the UI reflects the latest shared data."""
         for item in tree.get_children():
@@ -261,17 +315,23 @@ class LibraryApp:
         for row in rows:
             tree.insert("", "end", values=row)
 
+    # Convert each book dictionary into the column order used by Treeview.
     def book_rows(self, books):
         """Convert book dictionaries into rows for a Treeview display."""
         return [(b["id"], b["title"], b["author"], b["category"],
                  b["status"], b.get("borrower", "")) for b in books]
 
+    # Match the selected ID to the original book record for View Details.
     def book_by_id(self, book_id):
         """Find the registered book that has the requested unique Book ID."""
         return next((book for book in self.data["books"] if book["id"] == book_id), None)
 
     # --------------------- MODULE 1: BOOK REGISTRATION ---------------------
 
+    # ==================================================
+    # PART 6: INACTIVE PAGES FOR MODULES 1, 2 AND 3
+    # ==================================================
+    # Keep the group menu visible while these modules await integration.
     def placeholder_page(self, title, owner):
         """Show an inactive page so the sidebar structure remains complete."""
         self.new_page(title, "This module will be supplied during group integration.")
@@ -284,20 +344,27 @@ class LibraryApp:
             11,
         ).pack(anchor="w", padx=10, pady=20)
 
+    # Module 1 is owned by Member 1, so no registration logic is added here.
     def show_registration(self):
         """Display Member 1's page without active registration functions."""
         self.placeholder_page("BOOK REGISTRATION", "Member 1")
 
+    # Module 2 is owned by Member 2, so this page is only a placeholder.
     def show_borrowing(self):
         """Display Member 2's borrowing page without borrowing actions."""
         self.placeholder_page("BOOK SEARCH & BORROWING", "Member 2")
 
+    # Module 3 handles returns and payment, not this Member 3 standalone copy.
     def show_return(self):
         """Display Member 2's return page without return or payment actions."""
         self.placeholder_page("BOOK RETURN MANAGEMENT", "Member 2")
 
     # --------------------- MODULE 4: LIBRARY INVENTORY MANAGEMENT ---------------------
 
+    # ==================================================
+    # PART 7: MODULE 4 - LIBRARY INVENTORY MANAGEMENT
+    # ==================================================
+    # Find the relevant loan record for reference without editing it.
     def latest_loan_for_book(self, book_id):
         """Get the relevant borrowing record for displaying a book's details.
 
@@ -305,6 +372,7 @@ class LibraryApp:
         prefer a returned loan with an outstanding fine; otherwise use the
         most recent historical loan. The data itself is never modified.
         """
+        # Search the loan history for records belonging to this Book ID.
         matching = [loan for loan in self.data["loans"]
                     if loan.get("book_id") == book_id]
         if not matching:
@@ -318,6 +386,7 @@ class LibraryApp:
                   if loan.get("returned_at") and self.loan_balance(loan)[2] > 0]
         return unpaid[-1] if unpaid else matching[-1]
 
+    # Sum earlier payments so the same loan is not counted as unpaid twice.
     def loan_total_paid(self, loan):
         """Read the amount previously paid for this specific loan record."""
         payments = loan.get("fine_payments", [])
@@ -328,6 +397,7 @@ class LibraryApp:
             return Decimal(str(loan.get("fine", "0")))
         return Decimal("0")
 
+    # Calculate the original fine and how much remains outstanding.
     def loan_balance(self, loan):
         """Calculate overdue days, total assessed fine and unpaid balance.
 
@@ -344,9 +414,13 @@ class LibraryApp:
                 )
             except (ValueError, KeyError):
                 days, assessed = 0, Decimal("0")
+        # Never show a negative outstanding amount after a payment.
         outstanding = max(Decimal("0"), assessed - self.loan_total_paid(loan))
         return days, assessed, outstanding
 
+    # STEP 1: Open the inventory page and display the Search / Show controls.
+    # STEP 2: Build the scrollable Book Inventory table.
+    # STEP 3: Build the three-column, read-only Book Details area.
     def show_inventory(self):
         """Show registered books and an inline, read-only Book Details section."""
         self.new_page("LIBRARY INVENTORY MANAGEMENT",
@@ -356,6 +430,7 @@ class LibraryApp:
         self.label(controls, "Search Book ID:").pack(side="left")
         self.inventory_search_entry = tk.Entry(controls, width=14)
         self.inventory_search_entry.pack(side="left", padx=(7, 4))
+        # Pressing Enter in the Search ID field runs the same search function.
         self.inventory_search_entry.bind("<Return>", self.search_inventory_by_id)
         self.button(controls, "Search", self.search_inventory_by_id).pack(
             side="left", padx=(0, 16)
@@ -368,6 +443,7 @@ class LibraryApp:
         )
         self.inventory_filter.set("All Books")
         self.inventory_filter.pack(side="left", padx=(7, 0))
+        # Changing the Show dropdown filters books without requiring Search.
         self.inventory_filter.bind("<<ComboboxSelected>>", self.filter_inventory)
         self.button(controls, "View Details", self.show_book_details).pack(side="right")
 
@@ -379,6 +455,7 @@ class LibraryApp:
         details_frame.pack(side="bottom", fill="x", pady=(0, 4))
 
         # Each column is an independent frame so the text stays aligned.
+        # Use three frames so book, borrowing and fine information align neatly.
         self.detail_frames = []
         for column in range(3):
             frame = tk.Frame(details_frame, bg=WHITE, padx=8, pady=3)
@@ -399,6 +476,7 @@ class LibraryApp:
         self.inventory_tree.configure(height=9)
         self.filter_inventory()
 
+    # Clear and rebuild the three detail columns when a new book is selected.
     def display_detail_columns(self, headings, rows_by_column):
         """Build aligned, left-justified details in three separate columns.
 
@@ -419,8 +497,12 @@ class LibraryApp:
                          font=("Arial", 9), anchor="w", justify="left",
                          wraplength=230).pack(fill="x", anchor="w", pady=1)
 
+    # STEP 1: Read and standardise the entered Book ID.
+    # STEP 2: Find only that exact ID in the registered book list.
+    # STEP 3: Show its row, or tell the user if it cannot be found.
     def search_inventory_by_id(self, event=None):
         """Search for one exact Book ID; do not search titles or authors."""
+        # Remove extra spaces and normalise letters for easier ID matching.
         book_id = self.inventory_search_entry.get().strip().upper()
         if not book_id:
             messagebox.showwarning("Book ID Required", "Please enter a Book ID.")
@@ -442,6 +524,7 @@ class LibraryApp:
         else:
             messagebox.showinfo("Not Found", f"No book found with ID {book_id}.")
 
+    # Filter All Books / Available / Borrowed independently from ID search.
     def filter_inventory(self, event=None):
         """Show the selected availability group without requiring a Search."""
         # Choosing Show resets the previous Book ID search.
@@ -455,6 +538,10 @@ class LibraryApp:
             [[("", "Select a book and click View Details.")], [], []]
         )
 
+    # STEP 1: Read the selected book from the inventory table.
+    # STEP 2: Show book identification fields on the LEFT.
+    # STEP 3: Show CURRENT loan and expected return on the MIDDLE.
+    # STEP 4: Show any overdue fine on the RIGHT (view-only).
     def show_book_details(self, event=None):
         """Show the selected book's information in LEFT / MIDDLE / RIGHT areas.
 
@@ -492,6 +579,7 @@ class LibraryApp:
         middle = [("Book Status", book["status"])]
         right = []
 
+        # Protect privacy: do not show previous borrowers on available books.
         if book["status"] == "Available":
             # Hide previous borrowers, past due dates and old fines for privacy.
             middle.append(("Current Borrower", "None"))
@@ -513,6 +601,7 @@ class LibraryApp:
                        if active_loan else ""))
 
             # If Due Date is missing, calculate it from the 3-day loan period.
+            # If a stored due date is missing, estimate it using the 3-day loan.
             if not due_at and borrowed_at:
                 try:
                     due_at = (datetime.fromisoformat(borrowed_at) +
@@ -538,6 +627,7 @@ class LibraryApp:
                     overdue_days, total_fine = 0, Decimal("0")
                 outstanding = total_fine
 
+            # Display fine amounts only when a charge actually exists.
             if total_fine > 0:
                 payment_status = "Unpaid" if outstanding > 0 else "Paid"
                 right = [
@@ -556,10 +646,17 @@ class LibraryApp:
 
     # --------------------- MODULE 5: LIBRARY SUMMARY & REPORTING ---------------------
 
+    # ==================================================
+    # PART 8: MODULE 5 - LIBRARY SUMMARY AND REPORTING
+    # ==================================================
+    # Count overdue books using the report function below.
     def currently_overdue_count(self):
         """Count currently overdue books using the same report filter."""
         return len(self.summary_overdue_books())
 
+    # STEP 1: Count Total, Available, Borrowed and Overdue books.
+    # STEP 2: Make the four summary cards clickable.
+    # STEP 3: Add Category browsing and the Excel Download option.
     def show_summary(self):
         """Create clickable summary cards and one switchable report table.
 
@@ -570,6 +667,7 @@ class LibraryApp:
                       "Click a statistic to browse the corresponding books.")
         books = self.data["books"]
         total = len(books)
+        # Count books by their CURRENT availability status, not old history.
         available = sum(book["status"] == "Available" for book in books)
         borrowed = sum(book["status"] == "Borrowed" for book in books)
         overdue = self.currently_overdue_count()
@@ -583,6 +681,7 @@ class LibraryApp:
         ]
         self.summary_cards = {}
         for index, (title, value, mode) in enumerate(cards):
+            # Use a Button so clicking anywhere on the summary card opens its records.
             # A Button rather than a Frame makes the entire card clickable.
             card = tk.Button(
                 summary_section,
@@ -622,15 +721,18 @@ class LibraryApp:
 
         self.summary_table_holder = tk.Frame(self.summary_report_frame, bg=WHITE)
         self.summary_table_holder.pack(fill="both", expand=True)
+        # Start by displaying category counts in the report table.
         self.summary_mode = None
         self.summary_category = None
         self.show_summary_results("categories")
 
+    # Return only books still borrowed AND past their expected return date.
     def summary_overdue_books(self):
         """Return currently borrowed books past their expected return date."""
         today = datetime.now().astimezone().date()
         overdue_books = []
         for book in self.data["books"]:
+            # Returned books must not appear in the current overdue count.
             if book.get("status") != "Borrowed":
                 continue
             due = book.get("due_at") or ""
@@ -644,6 +746,8 @@ class LibraryApp:
                 pass
         return overdue_books
 
+    # Change only the lower table when the user clicks a statistic or category.
+    # This preserves the general summary and the Excel Download button.
     def show_summary_results(self, mode, category=None):
         """Swap the lower table based on the clicked summary card or category.
 
@@ -661,6 +765,7 @@ class LibraryApp:
             widget.destroy()
 
         books = self.data["books"]
+        # Count the registered books in every category.
         if mode == "categories":
             category_counts = {}
             for book in books:
@@ -677,6 +782,7 @@ class LibraryApp:
             self.summary_tree.bind("<Return>", self.open_selected_summary_category)
             return
 
+        # Show the list of books inside the category selected by the user.
         if mode == "category_books":
             filtered = [book for book in books if book["category"] == category]
             self.summary_report_heading.set(
@@ -691,6 +797,7 @@ class LibraryApp:
         elif mode == "borrowed":
             filtered = [book for book in books if book["status"] == "Borrowed"]
             self.summary_report_heading.set(f"BORROWED BOOKS — {len(filtered)}")
+        # Show borrowed books whose due date has already passed.
         elif mode == "overdue":
             filtered = self.summary_overdue_books()
             self.summary_report_heading.set(f"CURRENTLY OVERDUE BOOKS — {len(filtered)}")
@@ -721,6 +828,7 @@ class LibraryApp:
         self.summary_tree = self.table(self.summary_table_holder, headings, widths=widths)
         self.fill(self.summary_tree, rows)
 
+    # Read the selected category and open its matching book list.
     def open_selected_summary_category(self, event=None):
         """Display books belonging to the selected Category row."""
         selection = self.summary_tree.selection()
@@ -729,11 +837,18 @@ class LibraryApp:
         category = self.summary_tree.item(selection[0], "values")[0]
         self.show_summary_results("category_books", category=category)
 
+    # ==================================================
+    # PART 9: EXCEL REPORT DOWNLOAD
+    # ==================================================
+    # STEP 1: Ask the user to choose where to save the workbook.
+    # STEP 2: Prepare inventory, borrowing and summary worksheets.
+    # STEP 3: Export COMPLETE records, not only the filtered table.
     def download_excel(self):
         """Export book inventory, loan/payment history, and summary as a real .xlsx file."""
         chosen = filedialog.asksaveasfilename(parent=self.root, title="Export Library to Excel",
                                               defaultextension=".xlsx", filetypes=[("Excel workbook", "*.xlsx")],
                                               initialfile="Library_Report.xlsx")
+        # Cancel the export if the user closes the Save As dialog.
         if not chosen:
             return
         inventory = [("Book ID", "Title", "Author", "Category", "Status", "Borrower", "Borrowed At", "Due Date")]
@@ -757,6 +872,7 @@ class LibraryApp:
                    ("Borrowed Books", sum(b["status"] == "Borrowed" for b in self.data["books"])),
                    ("Currently Overdue Books", self.currently_overdue_count()), ("", ""),
                    ("Category", "Number of Books")]
+        # Keep the category totals in the exported Summary worksheet.
         summary.extend(sorted(categories.items()))
         try:
             export_xlsx(chosen, {"Book Inventory": inventory,
@@ -768,6 +884,10 @@ class LibraryApp:
         messagebox.showinfo("Export Complete", f"Excel workbook saved to:\n{chosen}")
 
 
+# ==================================================
+# PART 10: START THE PROGRAM
+# ==================================================
+# Create the root window and run Tkinter only when executed directly.
 if __name__ == "__main__":
     # Tkinter mainloop responds to clicks, keyboard input and page navigation.
     main_window = tk.Tk()
