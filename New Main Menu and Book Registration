@@ -12,7 +12,7 @@ STAFF_PASSWORD = "1"
 # PART 2: COLOUR SETTINGS
 # ==================================================
 
-# Define the colours used throughout the system.
+# Show the colours used in the system
 BG_COLOR = "#F4F8FC"
 LIGHT_BLUE = "#DCEBFA"
 BUTTON_BLUE = "#B8D5F0"
@@ -29,7 +29,10 @@ ROW_BLUE = "#EDF4FB"
 
 # LibraryRecord class to store the common record ID.
 class LibraryRecord:
-    """ This class store the common record IO.It provide a getter method to access the record ID."""
+    
+    """ This class store the common record IO.
+    It provide a getter method to access the record ID.
+    """
     def __init__(self, record_id):
         # Use a private attribute to store the record ID.
         self.__record_id = record_id
@@ -49,7 +52,7 @@ class Book(LibraryRecord):
         # Store book details using private attributes.
         self.__title = title
         self.__author = author
-        self.__category = category
+        self.__category = category 
         self.__status = status
 
     # Getter method to return the book title.
@@ -104,7 +107,10 @@ class Book(LibraryRecord):
 # PART 4: FILE PROCESSING
 # ==================================================
 
-# Load all saved book records from the text file.
+""" This function loads all book records from books.txt.
+    It read the file and creates boook object from save information
+    all book object are store in a list and return to the system """
+
 def load_books():
     books = []
 
@@ -133,8 +139,7 @@ def load_books():
     return books
 
 """ This function saves all book record into books.txt.
-    It return True if the records are saved successfully 
-"""
+    It return True if the records are saved successfully """
 def save_books(books):
 
     try:
@@ -293,7 +298,7 @@ def show_login_page():
 # PART 6: LOGIN FUNCTION
 # ==================================================
 
-# Check the Staff ID and Password entered by the user.
+""" This function checks the Staff ID and Password entered by the user."""
 def login():
 
     # Get the Staff ID and remove unnecessary spaces.
@@ -328,7 +333,7 @@ def login():
 
     else:
 
-        # Display an error message for incorrect login details.
+        # Display error message if incorrect login details.
         messagebox.showerror(
             "Login Failed",
             "Incorrect Staff ID or Password."
@@ -536,7 +541,6 @@ def show_main_page():
 # PART 8: BOOK REGISTRATION MODULE
 # ==================================================
 
-# displays the book registration interface.
 def open_book_registration():
 
     # Clear the previous content from the content frame.
@@ -1020,7 +1024,7 @@ def open_book_registration():
     # GENERATE BOOK ID
     # ==================================================
 
-    # Generate the next available Book ID automatically.
+    """ Generate the next available Book ID automatically in B001, B002 format """
     def generate_book_id():
 
         # Load all existing book records.
@@ -1061,7 +1065,8 @@ def open_book_registration():
     # SET BOOK ID
     # ==================================================
 
-    # Display a Book ID inside the read-only Entry field.
+    """ Display a Book ID the entry field is change to normal state
+        so that the id can be inserted before read-only again """
     def set_book_id(book_id):
 
         # Temporarily change the Entry state to normal.
