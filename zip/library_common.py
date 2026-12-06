@@ -220,14 +220,16 @@ class LibraryBase:
             card = tk.Frame(outer, bg=WHITE, highlightbackground=BORDER,
                                 highlightthickness=1, padx=35, pady=22)
             card.pack()
-            # Book icon is drawn with tkinter Canvas (no external image or package).
-            canvas = tk.Canvas(card, width=85, height=63, bg=WHITE, highlightthickness=0)
-            canvas.pack(pady=(0, 4))
-            canvas.create_polygon(11, 15, 39, 21, 39, 52, 11, 45, fill=BLUE_LIGHT, outline=NAVY, width=2)
-            canvas.create_polygon(41, 21, 73, 15, 73, 45, 41, 52, fill=BLUE_LIGHT, outline=NAVY, width=2)
-            canvas.create_line(40, 20, 40, 53, fill=NAVY, width=3)
-            canvas.create_line(16, 24, 33, 28, fill=NAVY)
-            canvas.create_line(47, 28, 67, 24, fill=NAVY)
+
+            # Book icon setting
+            icon = tk.Label(
+                card,
+                text="📖",
+                font=("Arial", 40),
+                bg=WHITE,
+                fg=NAVY
+            )
+            icon.pack(pady=(0, 4))
 
             self.label(card, "DIGITAL LIBRARY", 19, True).pack(pady=3)
             self.label(card, "LIBRARY STAFF LOGIN", 10).pack(pady=(0, 15))
@@ -260,7 +262,7 @@ class LibraryBase:
             self.button(card, "CREATE STAFF ACCOUNT" if self.setup_mode else "LOGIN",
                         self.login).pack(fill="x")
             self.staff_entry.focus_set()
-            self.label(card, "Staff credentials are not stored in the Python code.", 8, bg=WHITE).pack(pady=(12, 0))
+            
         
         def login(self):
             """Create a salted-hash account on first launch, or verify an existing login."""

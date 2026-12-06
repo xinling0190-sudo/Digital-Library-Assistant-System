@@ -5,8 +5,8 @@ from tkinter import ttk, messagebox
 # PART 1: LOGIN INFORMATION
 # ==================================================
 # Store the staff login ID and password.
-STAFF_ID = "2601714"
-STAFF_PASSWORD = "123456"
+STAFF_ID = "1"
+STAFF_PASSWORD = "1"
 
 # ==================================================
 # PART 2: COLOUR SETTINGS
