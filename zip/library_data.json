@@ -1,5 +1,5 @@
 {
-  "next_book_number": 3,
+  "next_book_number": 4,
   "books": [
     {
       "id": "M01",
@@ -15,6 +15,16 @@
       "id": "M02",
       "title": "How",
       "author": "JJ",
+      "category": "novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M03",
+      "title": "yynz",
+      "author": "mxjn",
       "category": "novel",
       "status": "Available",
       "borrower": "",
