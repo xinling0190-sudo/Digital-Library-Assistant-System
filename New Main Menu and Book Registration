@@ -29,7 +29,7 @@ ROW_BLUE = "#EDF4FB"
 
 # LibraryRecord class to store the common record ID.
 class LibraryRecord:
-    # Initialize the record ID.
+    """ This class store the common record IO.It provide a getter method to access the record ID."""
     def __init__(self, record_id):
         # Use a private attribute to store the record ID.
         self.__record_id = record_id
@@ -132,7 +132,8 @@ def load_books():
         pass
     return books
 
-# Save all book records into the text file.
+""" This function saves all book record into books.txt.
+    It return True if the records are saved successfully """
 def save_books(books):
 
     try:
@@ -534,7 +535,9 @@ def show_main_page():
 # PART 8: BOOK REGISTRATION MODULE
 # ==================================================
 
-# Display the Book Registration module.
+""" This function displays the book registration interface.
+     It allows staff to add, update,delete and view all book records.
+"""
 def open_book_registration():
 
     # Clear the previous content from the content frame.
