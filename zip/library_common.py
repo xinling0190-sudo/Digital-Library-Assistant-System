@@ -217,17 +217,17 @@ class LibraryBase:
             outer = tk.Frame(self.root, bg=BACKGROUND)
             outer.pack(expand=True)
 
-            card = tk.Frame(
-                outer, 
-                text="📖",
-                font=("Arial", 40),
-                bg=WHITE,
-                highlightbackground=BORDER,
-                highlightthickness=1,
-                padx=35,
-                pady=22
-            )
+            card = tk.Frame(outer, bg=WHITE, highlightbackground=BORDER,
+                                highlightthickness=1, padx=35, pady=22)
             card.pack()
+            # Book icon is drawn with tkinter Canvas (no external image or package).
+            canvas = tk.Canvas(card, width=85, height=63, bg=WHITE, highlightthickness=0)
+            canvas.pack(pady=(0, 4))
+            canvas.create_polygon(11, 15, 39, 21, 39, 52, 11, 45, fill=BLUE_LIGHT, outline=NAVY, width=2)
+            canvas.create_polygon(41, 21, 73, 15, 73, 45, 41, 52, fill=BLUE_LIGHT, outline=NAVY, width=2)
+            canvas.create_line(40, 20, 40, 53, fill=NAVY, width=3)
+            canvas.create_line(16, 24, 33, 28, fill=NAVY)
+            canvas.create_line(47, 28, 67, 24, fill=NAVY)
 
             self.label(card, "DIGITAL LIBRARY", 19, True).pack(pady=3)
             self.label(card, "LIBRARY STAFF LOGIN", 10).pack(pady=(0, 15))
