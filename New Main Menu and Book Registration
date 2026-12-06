@@ -12,7 +12,7 @@ STAFF_PASSWORD = "123456"
 # PART 2: COLOUR SETTINGS
 # ==================================================
 
-# Define the colours used throughout the system.
+# Define the colours used in the system.
 BG_COLOR = "#F4F8FC"
 LIGHT_BLUE = "#DCEBFA"
 BUTTON_BLUE = "#B8D5F0"
