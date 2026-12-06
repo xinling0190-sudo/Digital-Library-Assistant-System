@@ -174,7 +174,25 @@ class BookRegistrationModule:
             text="Input fields cleared."
         )
 
+    def select_registration(self, event=None):
+        """Copy the selected table row into the form fields."""
+        selected = self.reg_tree.selection()
+        if not selected:
+            return
 
+        values = self.reg_tree.item(selected[0], "values")
+        self.book_id_var.set(values[0])
+
+        for key, value in zip(
+            ("title", "author", "category"), values[1:4]
+        ):
+            entry = self.book_entries[key]
+            entry.delete(0, tk.END)
+            entry.insert(0, value)
+
+        self.registration_status.config(
+            text=f"Book {values[0]} selected."
+        )
 
     def get_registration_details(self):
         """Validate and return the entered title, author and category."""
@@ -240,7 +258,27 @@ class BookRegistrationModule:
             f"Book {book_id} has been registered successfully."
         )
 
+    def selected_registration_book(self):
+        """Return the selected book record, or show a selection warning."""
+        selected = self.reg_tree.selection()
+        if not selected:
+            messagebox.showwarning(
+                "Select Book",
+                "Please select a book from the table first."
+            )
+            return None
 
+        book_id = self.reg_tree.item(selected[0], "values")[0]
+        book = self.book_by_id(book_id)
+
+        if book is None:
+            messagebox.showerror(
+                "Book Not Found",
+                "The selected book could not be found."
+            )
+            return None
+
+        return book
 
     def update_book(self):
         """Update the selected book while keeping its permanent ID unchanged."""
@@ -303,4 +341,29 @@ class BookRegistrationModule:
             text=f"Book {deleted_id} deleted successfully!"
         )
 
-        
+    def search_registration(self):
+        """Search books by any combination of title, author and category."""
+        terms = {
+            key: self.book_entries[key].get().strip().lower()
+            for key in ("title", "author", "category")
+        }
+
+        if not any(terms.values()):
+            self.update_registration_table()
+            self.registration_status.config(
+                text="Enter a title, author or category to search."
+            )
+            return
+
+        matches = [
+            book for book in self.data["books"]
+            if all(
+                not term or term in book[key].lower()
+                for key, term in terms.items()
+            )
+        ]
+
+        self.update_registration_table(matches)
+        self.registration_status.config(
+            text=f"{len(matches)} matching book(s) found."
+        )
