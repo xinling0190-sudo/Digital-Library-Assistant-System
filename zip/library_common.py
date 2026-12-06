@@ -217,13 +217,17 @@ class LibraryBase:
             outer = tk.Frame(self.root, bg=BACKGROUND)
             outer.pack(expand=True)
 
-            card = tk.Label(
+            card = tk.Frame(
                 outer, 
                 text="📖",
                 font=("Arial", 40),
                 bg=WHITE,
-                fg=NAVY)
-            card.pack(pady=(35, 5))
+                highlightbackground=BORDER,
+                highlightthickness=1,
+                padx=35,
+                pady=22
+            )
+            card.pack()
 
             self.label(card, "DIGITAL LIBRARY", 19, True).pack(pady=3)
             self.label(card, "LIBRARY STAFF LOGIN", 10).pack(pady=(0, 15))
