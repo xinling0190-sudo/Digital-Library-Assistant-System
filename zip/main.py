@@ -25,5 +25,14 @@ class LibraryApp(LibraryBase, BookRegistrationModule, BookBorrowingModule,
 
 if __name__ == "__main__":
     root = tk.Tk()
+    # Set window title
+    root.title("Digital Library Assistant System")
+
+    # Set window size (Width x Height)
+    root.geometry("1200x800")
+
+    # Set minimum window size
+    root.minsize(1000, 700)
+    
     app = LibraryApp(root)
     root.mainloop()

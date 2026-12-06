@@ -92,21 +92,20 @@ class BookRegistrationModule:
             ("Add", self.add_book),
             ("Update", self.update_book),
             ("Delete", self.delete_book),
-            ("Search", self.search_registration),
             ("View All", self.update_registration_table),
             ("Clear", self.clear_registration),
         ]
 
         for index, (text, command) in enumerate(commands):
             self.button(actions, text, command).grid(
-                row=index // 3,
-                column=index % 3,
+                row=0,
+                column=index,
                 sticky="ew",
-                padx=3,
+                padx=5,
                 pady=3
             )
 
-        for column in range(3):
+        for column in range(len(commands)):
             actions.grid_columnconfigure(column, weight=1)
 
         # BOOK RECORDS TABLE
@@ -137,11 +136,7 @@ class BookRegistrationModule:
         self.update_registration_table()
         self.set_registration_book_id()
 
-    def set_registration_book_id(self):
-        """Display the next available ID, using the shared M01/M02 format."""
-        self.book_id_var.set(
-            f'M{self.data["next_book_number"]:02d}'
-        )
+
 
     def update_registration_table(self, rows=None):
         """Refresh the table using all shared book records or supplied search rows."""
