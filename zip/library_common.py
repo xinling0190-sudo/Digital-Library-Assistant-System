@@ -14,15 +14,28 @@ from tkinter import filedialog, messagebox, ttk
 from xml.sax.saxutils import escape
 from zipfile import ZipFile, ZIP_DEFLATED
 
+# Set the window icon to a blue book, embedded as PNG data so no separate file is needed.
 BOOK_WINDOW_ICON_PNG = (
     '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'
 )
 
+# ==================================================
+# File paths settings
+# ==================================================
 BASE_DIR = Path(__file__).resolve().parent
 BOOK_FILE = BASE_DIR / "library_data.json"
 STAFF_FILE = BASE_DIR / "library_staff.json"
+
+# ==================================================
+# Loan and fine settings
+# ==================================================
 LOAN_DAYS = 3  # New loans must be returned within 3 days.
 DAILY_FINE = Decimal("0.50")
+
+# ==================================================
+# COLOUR SETTINGS
+# ==================================================
+# Define the colours used throughout the system.
 NAVY = "#234767"
 BLUE = "#B9D7F0"
 BLUE_LIGHT = "#DFECFA"
@@ -129,6 +142,7 @@ class LibraryBase:
             self.root = root
             self.root.title("Digital Library Assistant System")
             # Set the Windows title-bar / taskbar icon to a blue book.
+
             # The image is embedded as PNG data so no separate icon file is needed.
             # Keep a reference on self to prevent Tkinter from losing the image.
             self.book_window_icon = tk.PhotoImage(data=BOOK_WINDOW_ICON_PNG)
@@ -199,11 +213,14 @@ class LibraryBase:
         def show_login(self):
             """Show first-run staff setup or the normal login form (with a book logo)."""
             self.clear()
+
             outer = tk.Frame(self.root, bg=BACKGROUND)
             outer.pack(expand=True)
+
             card = tk.Frame(outer, bg=WHITE, highlightbackground=BORDER,
                             highlightthickness=1, padx=35, pady=22)
             card.pack()
+
             # Book icon is drawn with tkinter Canvas (no external image or package).
             canvas = tk.Canvas(card, width=85, height=63, bg=WHITE, highlightthickness=0)
             canvas.pack(pady=(0, 4))
@@ -212,6 +229,7 @@ class LibraryBase:
             canvas.create_line(40, 20, 40, 53, fill=NAVY, width=3)
             canvas.create_line(16, 24, 33, 28, fill=NAVY)
             canvas.create_line(47, 28, 67, 24, fill=NAVY)
+
             self.label(card, "DIGITAL LIBRARY", 19, True).pack(pady=3)
             self.label(card, "LIBRARY STAFF LOGIN", 10).pack(pady=(0, 15))
 
