@@ -1,0 +1,32 @@
+{
+  "next_book_number": 2,
+  "books": [
+    {
+      "id": "M01",
+      "title": "ORV",
+      "author": "sNs",
+      "category": "novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    }
+  ],
+  "loans": [
+    {
+      "book_id": "M01",
+      "title": "ORV",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-07T00:16:18+08:00",
+      "due_at": "2026-12-10T00:16:18+08:00",
+      "returned_at": "2026-12-07T00:16:26+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    }
+  ]
+}
