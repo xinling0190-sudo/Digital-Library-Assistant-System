@@ -68,7 +68,7 @@ class LibraryInventoryModule:
         
                 controls = self.section("INVENTORY FILTER")
                 self.label(controls, "Search Book ID:").pack(side="left")
-                self.inventory_search_entry = tk.Entry(controls, width=14)
+                self.inventory_search_entry = tk.Entry(controls, width=14, relief="solid", bd=1)
                 self.inventory_search_entry.pack(side="left", padx=(7, 4))
                 # Pressing Enter in the Search ID field runs the same search function.
                 self.inventory_search_entry.bind("<Return>", self.search_inventory_by_id)
