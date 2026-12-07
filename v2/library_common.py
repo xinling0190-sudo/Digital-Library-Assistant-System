@@ -657,13 +657,7 @@ class LibraryBase:
             # Initial page
             set_active(self.menu_buttons[0])
             self.show_registration()
-            print("DEBUG 1: show_app started")
-
-            self.show_registration()
-
-            print("DEBUG 2: registration page loaded")
-
-
+            
         
         def new_page(self, title, subtitle):
             """Create a modern page header."""
