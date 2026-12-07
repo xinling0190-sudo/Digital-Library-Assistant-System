@@ -11,7 +11,7 @@ class BookBorrowingModule:
             form = self.section("SEARCH BOOKS")
 
             self.label(form, "Book ID / Title / Author:").pack(anchor="w")
-            self.search_entry = tk.Entry(form, font=("Arial", 11), relief="solid", bd=1)
+            self.search_entry = tk.Entry(form, font=("Arial", 15), relief="solid", bd=1)
             self.search_entry.pack(side="left", fill="x", expand=True, pady=5)
             self.button(form, "Search", self.search_books).pack(side="right", padx=(8, 0))
 
@@ -32,7 +32,7 @@ class BookBorrowingModule:
             records = self.section("SEARCH RESULTS", expand=True)
 
             self.borrow_tree = self.table(records, ("ID", "Title", "Author", "Category", "Status", "Borrower"))
-            
+
             self.fill(self.borrow_tree, self.book_rows(self.data["books"]))
 
         def search_books(self):
