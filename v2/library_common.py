@@ -479,6 +479,13 @@ class LibraryBase:
                     self.pass_entry.delete(0, tk.END)
                     
                     return
+
+                else:
+                    messagebox.showinfo(
+                                "Login Successful",
+                                "Welcome to Digital Library Assistant System."
+                            )
+
             self.current_staff = staff
             self.show_app()
 
