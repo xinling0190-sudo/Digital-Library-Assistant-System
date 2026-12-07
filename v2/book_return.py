@@ -11,7 +11,7 @@ class BookReturnModule:
             form = self.section("RETURN A BOOK")
 
             self.label(form, "Book ID (e.g. M01):").pack(side="left")
-            self.return_id = tk.Entry(form, font=("Arial", 11), width=20, relief="solid", bd=1)
+            self.return_id = tk.Entry(form, font=("Arial", 15), width=20, relief="solid", bd=1)
             self.return_id.pack(side="left", padx=10)
             self.button(form, "Return Book", self.return_book).pack(side="left")
 

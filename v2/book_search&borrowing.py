@@ -24,7 +24,7 @@ class BookBorrowingModule:
 
             self.label(bottom, "Borrower Name:").pack(side="left")
 
-            self.borrow_name = tk.Entry(bottom, font=("Arial", 10), relief="solid", bd=1)
+            self.borrow_name = tk.Entry(bottom, font=("Arial", 15), relief="solid", bd=1)
             self.borrow_name.pack(side="left", fill="x", expand=True, padx=9)
 
             self.button(bottom, "Borrow Selected", self.borrow_book).pack(side="right")
