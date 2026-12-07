@@ -3,6 +3,8 @@
 This module keeps the layout and operations from the supplied standalone program,
 but uses LibraryBase's shared JSON data so borrowing, returns, inventory and
 reporting all see the same book records.
+
+    developed by: Foo Hui Qi
 """
 from library_common import *
 

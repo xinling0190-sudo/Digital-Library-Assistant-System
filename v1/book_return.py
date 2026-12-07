@@ -1,4 +1,6 @@
-""" BookReturnModule: user-interface and operations for this library module. """
+""" BookReturnModule: user-interface and operations for this library module. 
+    developed by: Lee Xin Ling
+"""
 from library_common import *
 
 class BookReturnModule:
