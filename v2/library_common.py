@@ -489,6 +489,19 @@ class LibraryBase:
             self.current_staff = staff
             self.show_app()
 
+        # Log out the current staff member.
+        def logout(self):
+
+            # Ask the staff member to confirm before logging out.
+            answer = messagebox.askyesno(
+                "Log Out",
+                "Are you sure you want to log out?"
+            )
+
+            # Check whether the staff member confirms the action.
+            if answer:
+                self.show_login()
+
         
         def show_app(self):
             """Create modern sidebar and main content layout."""
@@ -516,7 +529,7 @@ class LibraryBase:
                 font=("Segoe UI Emoji", 45),
                 bg=SIDEBAR,
                 fg=WHITE
-                ).pack(pady=(1, 8))
+                ).pack(pady=(20, 5))
             
             tk.Label(
                 sidebar,
@@ -624,11 +637,11 @@ class LibraryBase:
                     )
                 )
 
-            # Logout
+            # Logout button
             tk.Button(
                 sidebar,
                 text="➡️LOG OUT",
-                command=self.show_login,
+                command=self.logout,
                 bg="#196EAF",
                 fg=WHITE,
                 activebackground="#3E81B5",
