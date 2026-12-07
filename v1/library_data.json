@@ -1,5 +1,5 @@
 {
-  "next_book_number": 4,
+  "next_book_number": 5,
   "books": [
     {
       "id": "M01",
@@ -25,6 +25,16 @@
       "id": "M03",
       "title": "yynz",
       "author": "mxjn",
+      "category": "novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M04",
+      "title": "running internet celebity",
+      "author": "JJ",
       "category": "novel",
       "status": "Available",
       "borrower": "",
