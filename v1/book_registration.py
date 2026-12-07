@@ -86,7 +86,7 @@ class BookRegistrationModule:
 
         # BUTTONS
         actions = tk.Frame(self.content, bg=BACKGROUND)
-        actions.pack(side="bottom", fill="x", pady=(4, 0))
+        actions.pack(fill="x", pady=(0, 7))
 
         commands = [
             ("Add", self.add_book),
@@ -117,6 +117,7 @@ class BookRegistrationModule:
         )
         records_frame.pack(fill="both", expand=True)
 
+        # BOOK RECORDS TITLE
         self.label(records_frame, "BOOK RECORDS", 11, True).pack(
             anchor="w", pady=(0, 7)
         )
@@ -133,10 +134,13 @@ class BookRegistrationModule:
             "<<TreeviewSelect>>", self.select_registration
         )
 
+        # DISPLAY ALL BOOK RECORDS
         self.update_registration_table()
-        self.set_registration_book_id()
 
-
+        # DISPLAY AUTOMATIC BOOK ID
+        self.book_id_var.set(
+            f'M{self.data["next_book_number"]:02d}'
+        )
 
     def update_registration_table(self, rows=None):
         """Refresh the table using all shared book records or supplied search rows."""
@@ -156,7 +160,14 @@ class BookRegistrationModule:
                 text="All book records displayed."
             )
 
-        self.set_registration_book_id()
+        # DISPLAY NEXT AUTOMATIC BOOK ID
+        if not self.reg_tree.selection():
+            self.book_id_var.set(
+                f'M{self.data["next_book_number"]:02d}'
+            )
+
+        # REFRESH TABLE DISPLAY
+        self.reg_tree.update_idletasks()
 
     def clear_registration(self):
         """Clear the text fields and reset the automatic Book ID."""
@@ -164,7 +175,12 @@ class BookRegistrationModule:
             self.book_entries[key].delete(0, tk.END)
 
         self.reg_tree.selection_remove(self.reg_tree.selection())
-        self.set_registration_book_id()
+
+        # DISPLAY NEXT AUTOMATIC BOOK ID
+        self.book_id_var.set(
+            f'M{self.data["next_book_number"]:02d}'
+        )
+
         self.registration_status.config(
             text="Input fields cleared."
         )
@@ -243,11 +259,22 @@ class BookRegistrationModule:
             self.data["next_book_number"] -= 1
             return
 
+        # CLEAR INPUT FIELDS
         self.clear_registration()
+
+        # REFRESH BOOK RECORDS IMMEDIATELY
         self.update_registration_table()
+        self.reg_tree.update_idletasks()
+
+        # DISPLAY NEXT AUTOMATIC BOOK ID
+        self.book_id_var.set(
+            f'M{self.data["next_book_number"]:02d}'
+        )
+
         self.registration_status.config(
             text=f"Book {book_id} registered successfully!"
         )
+
         messagebox.showinfo(
             "Book Registered",
             f"Book {book_id} has been registered successfully."
@@ -295,9 +322,11 @@ class BookRegistrationModule:
             return
 
         self.update_registration_table()
+
         self.registration_status.config(
             text=f'Book {book["id"]} updated successfully!'
         )
+
         messagebox.showinfo(
             "Book Updated",
             f'Book {book["id"]} has been updated successfully.'
@@ -330,8 +359,10 @@ class BookRegistrationModule:
             return
 
         deleted_id = book["id"]
+
         self.clear_registration()
         self.update_registration_table()
+
         self.registration_status.config(
             text=f"Book {deleted_id} deleted successfully!"
         )
@@ -359,6 +390,7 @@ class BookRegistrationModule:
         ]
 
         self.update_registration_table(matches)
+
         self.registration_status.config(
             text=f"{len(matches)} matching book(s) found."
         )
