@@ -132,6 +132,51 @@
       "payment_status": "Not Due",
       "outstanding_fine": "0.00",
       "paid_at": ""
+    },
+    {
+      "book_id": "M03",
+      "title": "Melissa",
+      "borrower": "a",
+      "borrowed_at": "2026-12-08T23:37:03+08:00",
+      "due_at": "2026-12-11T23:37:03+08:00",
+      "returned_at": "2026-12-08T23:37:08+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M03",
+      "title": "Melissa",
+      "borrower": "a",
+      "borrowed_at": "2026-12-08T23:38:04+08:00",
+      "due_at": "2026-12-11T23:38:04+08:00",
+      "returned_at": "2026-12-08T23:38:09+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M02",
+      "title": "Worder",
+      "borrower": "q",
+      "borrowed_at": "2026-12-08T23:38:59+08:00",
+      "due_at": "2026-12-11T23:38:59+08:00",
+      "returned_at": "2026-12-08T23:39:04+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
     }
   ]
 }
