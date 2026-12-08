@@ -212,6 +212,7 @@ class BookReturnModule:
                          "payment_status": "Paid" if fine else "No Fine",
                          "outstanding_fine": "0.00",
                          "paid_at": now.isoformat(timespec="seconds") if fine else ""})
+            
             book.update({"status": "Available", "borrower": "", "borrowed_at": "", "due_at": ""})
 
             if not self.save_data():
