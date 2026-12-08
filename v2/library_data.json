@@ -38,8 +38,8 @@
       "category": "Novel",
       "status": "Borrowed",
       "borrower": "Lee",
-      "borrowed_at": "2026-12-08T20:34:26+08:00",
-      "due_at": "2026-12-11T20:34:26+08:00"
+      "borrowed_at": "2026-11-08T20:34:26+08:00",
+      "due_at": "2026-11-11T20:34:26+08:00"
     }
   ],
   "loans": [
