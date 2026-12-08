@@ -1,4 +1,6 @@
-""" LibraryInventoryModule: user-interface and operations for this library module. """
+""" LibraryInventoryModule: user-interface and operations for this library module. 
+    developed by: Bey Xuan En
+"""
 from library_common import *
 
 class LibraryInventoryModule:

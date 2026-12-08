@@ -1,4 +1,6 @@
-""" LibraryReportingModule: user-interface and operations for this library module. """
+""" LibraryReportingModule: user-interface and operations for this library module. 
+    developed by: Bey Xuan En
+"""
 from library_common import *
 
 class LibraryReportingModule:

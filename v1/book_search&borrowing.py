@@ -1,4 +1,6 @@
-""" BookBorrowingModule: user-interface and operations for this library module. """
+""" BookBorrowingModule: user-interface and operations for this library module. 
+    developed by: Lee Xin Ling
+"""
 from library_common import *
 
 class BookBorrowingModule:
