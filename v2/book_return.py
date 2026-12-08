@@ -11,7 +11,7 @@ class BookReturnModule:
             form = self.section("RETURN A BOOK")
 
             self.label(form, "Book ID (e.g. M01):").pack(side="left")
-            self.return_id = tk.Entry(form, font=("Arial", 11), width=20)
+            self.return_id = tk.Entry(form, font=("Arial", 15), width=20, relief="solid", bd=1)
             self.return_id.pack(side="left", padx=10)
             self.button(form, "Return Book", self.return_book).pack(side="left")
 
@@ -85,7 +85,7 @@ class BookReturnModule:
             self.label(outer, f"Fine to Pay: RM{fine:.2f}", 12, True).pack(pady=5)
             self.label(outer, "Cash Received (RM):").pack(anchor="w", pady=(7, 2))
 
-            money_entry = tk.Entry(outer, font=("Arial", 12))
+            money_entry = tk.Entry(outer, font=("Arial", 12), relief="solid", bd=1)
             money_entry.pack(fill="x")
             money_entry.focus_set()
 

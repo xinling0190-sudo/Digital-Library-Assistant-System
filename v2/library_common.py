@@ -47,10 +47,6 @@ BORDER = "#DCE5EF"
 TEXT = "#162638"
 TEXT_LIGHT = "#718096"
 
-SUCCESS = "#27AE60"
-WARNING = "#F39C12"
-DANGER = "#E74C3C"
-
 SIDEBAR = "#004981"
 SIDEBAR_HOVER = "#3178AF"
 
@@ -483,8 +479,28 @@ class LibraryBase:
                     self.pass_entry.delete(0, tk.END)
                     
                     return
+
+                else:
+                    messagebox.showinfo(
+                                "Login Successful",
+                                "Welcome to Digital Library Assistant System."
+                            )
+
             self.current_staff = staff
             self.show_app()
+
+        # Log out the current staff member.
+        def logout(self):
+
+            # Ask the staff member to confirm before logging out.
+            answer = messagebox.askyesno(
+                "Log Out",
+                "Are you sure you want to log out?"
+            )
+
+            # Check whether the staff member confirms the action.
+            if answer:
+                self.show_login()
 
         
         def show_app(self):
@@ -513,7 +529,7 @@ class LibraryBase:
                 font=("Segoe UI Emoji", 45),
                 bg=SIDEBAR,
                 fg=WHITE
-                ).pack(pady=(1, 8))
+                ).pack(pady=(20, 5))
             
             tk.Label(
                 sidebar,
@@ -621,11 +637,11 @@ class LibraryBase:
                     )
                 )
 
-            # Logout
+            # Logout button
             tk.Button(
                 sidebar,
                 text="➡️LOG OUT",
-                command=self.show_login,
+                command=self.logout,
                 bg="#196EAF",
                 fg=WHITE,
                 activebackground="#3E81B5",

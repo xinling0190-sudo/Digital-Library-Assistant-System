@@ -11,7 +11,7 @@ class BookBorrowingModule:
             form = self.section("SEARCH BOOKS")
 
             self.label(form, "Book ID / Title / Author:").pack(anchor="w")
-            self.search_entry = tk.Entry(form, font=("Arial", 11))
+            self.search_entry = tk.Entry(form, font=("Arial", 15), relief="solid", bd=1)
             self.search_entry.pack(side="left", fill="x", expand=True, pady=5)
             self.button(form, "Search", self.search_books).pack(side="right", padx=(8, 0))
 
@@ -19,16 +19,20 @@ class BookBorrowingModule:
             # creating the expandable results table, preventing clipped controls.
 
             bottom = tk.LabelFrame(self.content, text="BORROWING DETAILS", bg=WHITE,
-                                   fg=NAVY, font=("Arial", 9, "bold"), padx=9, pady=7)
-            
+                                   fg=NAVY, font=("Arial", 9, "bold"), padx=9, pady=7)            
             bottom.pack(side="bottom", fill="x", pady=(5, 0))
+
             self.label(bottom, "Borrower Name:").pack(side="left")
-            self.borrow_name = tk.Entry(bottom, font=("Arial", 10))
+
+            self.borrow_name = tk.Entry(bottom, font=("Arial", 15), relief="solid", bd=1)
             self.borrow_name.pack(side="left", fill="x", expand=True, padx=9)
+
             self.button(bottom, "Borrow Selected", self.borrow_book).pack(side="right")
 
             records = self.section("SEARCH RESULTS", expand=True)
+
             self.borrow_tree = self.table(records, ("ID", "Title", "Author", "Category", "Status", "Borrower"))
+
             self.fill(self.borrow_tree, self.book_rows(self.data["books"]))
 
         def search_books(self):
