@@ -166,6 +166,11 @@ class BookRegistrationModule:
         search_frame = tk.Frame(records_frame, bg=WHITE)
         search_frame.pack(fill="x", pady=(0, 8))
 
+        # Display a label to tell users to search by Book ID.
+        self.label(search_frame, "Search Book ID:", 9, True).pack(
+            side="left", padx=(0, 8)
+       )
+        
         # Create a variable to store the Book ID search keyword.
         self.search_id_var = tk.StringVar()
 
