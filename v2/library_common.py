@@ -526,7 +526,7 @@ class LibraryBase:
             tk.Label(
                 sidebar,
                 text="📖",
-                font=("Segoe UI Emoji", 45),
+                font=("Segoe UI Emoji", 60),
                 bg=SIDEBAR,
                 fg=WHITE
                 ).pack(pady=(20, 5))
