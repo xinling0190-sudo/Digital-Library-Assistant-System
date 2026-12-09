@@ -23,7 +23,7 @@ class LibraryInventoryModule:
                 if book and book.get("status") == "Borrowed":
                     open_loans = [loan for loan in matching if not loan.get("returned_at")]
                     if open_loans:
-                        return open_loans[-1]
+                        return open_loans[-1]  # Index -1 returns the last item in the list.
                 unpaid = [loan for loan in matching
                           if loan.get("returned_at") and self.loan_balance(loan)[2] > 0]
                 return unpaid[-1] if unpaid else matching[-1]
@@ -33,7 +33,8 @@ class LibraryInventoryModule:
                 """Read the amount previously paid for this specific loan record."""
                 payments = loan.get("fine_payments", [])
                 if payments:
-                    return sum((Decimal(str(payment.get("amount", "0")))
+                    # Use Decimal to avoid floating-point errors in money calculations.
+                    return sum((Decimal(str(payment.get("amount", "0"))) 
                                 for payment in payments), Decimal("0"))
                 if loan.get("payment_status") == "Paid":
                     return Decimal(str(loan.get("fine", "0")))
@@ -62,12 +63,12 @@ class LibraryInventoryModule:
                 return days, assessed, outstanding
         
             # STEP 1: Open the inventory page and display the Search / Show controls.
-            # STEP 2: Build the scrollable Book Inventory table.
-            # STEP 3: Build the three-column, read-only Book Details area.
+            # STEP 2: Build the three-column, read-only Book Details area.
+            # STEP 3: Build the scrollable Book Inventory table and display book records.
             def show_inventory(self):
                 """Show registered books and an inline, read-only Book Details section."""
                 self.new_page("LIBRARY INVENTORY MANAGEMENT",
-                              "View registered books, availability, and borrowing details.")
+                              "View registered books, availability, borrowing and overdue details.")
         
                 controls = self.section("INVENTORY FILTER")
                 self.label(controls, "Search Book ID:").pack(side="left")
@@ -79,12 +80,13 @@ class LibraryInventoryModule:
         
                 self.label(controls, "Show:").pack(side="left")
                 self.inventory_filter = ttk.Combobox(
+                    # Prevent users from typing custom filter options.
                     controls, values=("All Books", "Available", "Borrowed", "Overdue"),
                     state="readonly", width=18
                 )
                 self.inventory_filter.set("All Books")
                 self.inventory_filter.pack(side="left", padx=(7, 0))
-                # Changing the Show dropdown filters books without requiring Search.
+                # Automatically filter books when the dropdown selection changes.
                 self.inventory_filter.bind("<<ComboboxSelected>>", self.filter_inventory)
                 self.button(controls, "View Details", self.show_book_details).pack(side="right")
         
@@ -95,7 +97,6 @@ class LibraryInventoryModule:
                 )
                 details_frame.pack(side="bottom", fill="x", pady=(0, 4))
         
-                # Each column is an independent frame so the text stays aligned.
                 # Use three frames so book, borrowing and fine information align neatly.
                 self.detail_frames = []
                 for column in range(3):
@@ -103,11 +104,6 @@ class LibraryInventoryModule:
                     frame.grid(row=0, column=column, sticky="nsew", padx=5)
                     details_frame.columnconfigure(column, weight=1, uniform="details")
                     self.detail_frames.append(frame)
-        
-                self.display_detail_columns(
-                    ["BOOK INFORMATION", "BORROWING INFORMATION", "FINE INFORMATION"],
-                    [[("", "Select a book and click View Details.")], [], []]
-                )
         
                 # The Treeview shows the shared book records without editing them.
                 records = self.section("BOOK INVENTORY RECORDS", expand=True)
@@ -124,6 +120,7 @@ class LibraryInventoryModule:
                 rows_by_column holds a list of (label, value) pairs for each column.
                 The columns are rebuilt when a different book is selected.
                 """
+                # Process each frame together with its heading and information.
                 for frame, heading, rows in zip(self.detail_frames, headings, rows_by_column):
 
                     # Clear old details before showing the currently selected book.
@@ -133,6 +130,8 @@ class LibraryInventoryModule:
                     tk.Label(frame, text=heading, bg=WHITE, fg=NAVY,
                              font=("Arial", 9, "bold"), anchor="w").pack(
                                  fill="x", pady=(0, 4))
+                    
+                    # Display label and value together, or only the value if no label exists.
                     for label, value in rows:
                         text = f"{label}: {value}" if label else str(value)
                         tk.Label(frame, text=text, bg=WHITE, fg=NAVY,
@@ -142,7 +141,7 @@ class LibraryInventoryModule:
             # STEP 1: Read and standardise the entered Book ID.
             # STEP 2: Find only that exact ID in the registered book list.
             # STEP 3: Show its row, or tell the user if it cannot be found.
-            def search_inventory_by_id(self, event=None):
+            def search_inventory_by_id(self):
                 """Search for one exact Book ID; do not search titles or authors."""
 
                 # Remove extra spaces and normalise letters for easier ID matching.
@@ -154,6 +153,7 @@ class LibraryInventoryModule:
                 # Reset the filter when searching by Book ID.
                 self.inventory_filter.set("All Books")
                 
+                # Create a list containing only books with the matching ID.
                 matching_books = [book for book in self.data["books"]
                                   if book["id"].upper() == book_id]
                 self.fill(self.inventory_tree, self.book_rows(matching_books))
@@ -164,14 +164,22 @@ class LibraryInventoryModule:
                 if matching_books:
 
                     # Select the only matching row so View Details is ready to use.
+                    # Get the first row from the search result.
                     row = self.inventory_tree.get_children()[0]
+
+                    # Highlight the matching row.
                     self.inventory_tree.selection_set(row)
+
+                    # Set focus to the matching row.
                     self.inventory_tree.focus(row)
+
+                    # Scroll to make sure the selected row is visible.
                     self.inventory_tree.see(row)
                 else:
                     messagebox.showinfo("Not Found", f"No book found with ID {book_id}.")
         
             # Filter All Books / Available / Borrowed / Overdue independently from ID search.
+            # Allow this function to be called directly or by a Tkinter event.
             def filter_inventory(self, event=None):
                 """Show the selected availability group without requiring a Search."""
 
@@ -183,8 +191,9 @@ class LibraryInventoryModule:
                 if choice == "Overdue":
                     selected = self.summary_overdue_books()
                 else:
-                     selected = [book for book in self.data["books"]
-                                 if choice == "All Books" or book["status"] == choice]
+                    # Include all books or only books matching the selected status.
+                    selected = [book for book in self.data["books"]
+                                if choice == "All Books" or book["status"] == choice]
                 
                 self.fill(self.inventory_tree, self.book_rows(selected))
                 self.display_detail_columns(
@@ -196,7 +205,7 @@ class LibraryInventoryModule:
             # STEP 2: Show book identification fields on the LEFT.
             # STEP 3: Show CURRENT loan and expected return on the MIDDLE.
             # STEP 4: Show any overdue fine on the RIGHT (view-only).
-            def show_book_details(self, event=None):
+            def show_book_details(self):
                 """Show the selected book's information in LEFT / MIDDLE / RIGHT areas.
         
                 - Book fields always appear in the left column.
@@ -211,7 +220,8 @@ class LibraryInventoryModule:
                         [[("", "Please select a book first.")], [], []]
                     )
                     return
-        
+
+                # Retrieve the Book ID from the first column of the selected row.
                 book_id = self.inventory_tree.item(selected[0], "values")[0]
                 book = self.book_by_id(book_id)
                 if book is None:
@@ -233,18 +243,20 @@ class LibraryInventoryModule:
                 middle = [("Book Status", book["status"])]
                 right = []
         
-                # Protect privacy: do not show previous borrowers on available books.
                 if book["status"] == "Available":
                     
                     # Hide previous borrowers, past due dates and old fines for privacy.
                     middle.append(("Current Borrower", "None"))
                 else:
+                    # Find the latest unreturned loan, or return None if no loan exists.
                     active_loan = next(
                         (loan for loan in reversed(self.data["loans"])
                          if loan.get("book_id") == book_id
                          and not loan.get("returned_at")),
                         None
                     )
+
+                    # Use book data first, then loan data if information is missing.
                     borrower = (book.get("borrower") or
                                 (active_loan.get("borrower", "") if active_loan else "")
                                 or "None")
@@ -256,14 +268,14 @@ class LibraryInventoryModule:
                                if active_loan else ""))
         
                     # If Due Date is missing, calculate it from the 3-day loan period.
-                    # If a stored due date is missing, estimate it using the 3-day loan.
                     if not due_at and borrowed_at:
                         try:
                             due_at = (datetime.fromisoformat(borrowed_at) +
                                       timedelta(days=LOAN_DAYS)).isoformat()
                         except ValueError:
                             pass
-        
+
+                    # Add borrowing details and display only the date using [:10].
                     middle.extend([
                         ("Current Borrower", borrower),
                         ("Borrow Date", borrowed_at[:10] if borrowed_at else "Not recorded"),
@@ -284,6 +296,7 @@ class LibraryInventoryModule:
         
                     # Display fine amounts only when a charge actually exists.
                     if total_fine > 0:
+                        # Determine payment status based on the remaining unpaid fine.
                         payment_status = "Unpaid" if outstanding > 0 else "Paid"
                         right = [
                             ("Overdue", f"{overdue_days} day(s)"),
