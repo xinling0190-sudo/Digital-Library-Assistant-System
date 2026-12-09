@@ -93,8 +93,7 @@ class LibraryReportingModule:
                 due = book.get("due_at") or ""
                 if not due:
                     loan = self.latest_loan_for_book(book["id"])
-                    # Ignore returned loans when checking the current due date.
-                    due = loan.get("due_at", "") if loan and not loan.get("returned_at") else ""
+                    due = loan.get("due_at", "") if loan else ""
                 try:
                     # A book is overdue only if its due date is earlier than today.
                     if due and datetime.fromisoformat(due).date() < today:
@@ -136,9 +135,8 @@ class LibraryReportingModule:
                     ("Category", "Number of Books"), widths=(250, 170))
                 self.fill(self.summary_tree, sorted(category_counts.items()))
 
-                # Open the selected category when the user selects a row or presses Enter.
+                # Open the selected category when the user selects a row.
                 self.summary_tree.bind("<<TreeviewSelect>>", self.open_selected_summary_category)
-                self.summary_tree.bind("<Return>", self.open_selected_summary_category)
                 return
     
             # Show the list of books inside the category selected by the user.

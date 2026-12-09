@@ -5,28 +5,19 @@ from library_common import *
 
 class LibraryInventoryModule:
             
-        # Find the relevant loan record for reference without editing it.
+            # Find the latest loan that has not been returned.
             def latest_loan_for_book(self, book_id):
-                """Get the relevant borrowing record for displaying a book's details.
-        
-                Prefer a currently open loan. If the book is already available,
-                prefer a returned loan with an outstanding fine; otherwise use the
-                most recent historical loan. The data itself is never modified.
-                """
+                """Return the latest active loan for the given Book ID."""
 
-                # Search the loan history for records belonging to this Book ID.
-                matching = [loan for loan in self.data["loans"]
-                            if loan.get("book_id") == book_id]
-                if not matching:
-                    return None
-                book = self.book_by_id(book_id)
-                if book and book.get("status") == "Borrowed":
-                    open_loans = [loan for loan in matching if not loan.get("returned_at")]
-                    if open_loans:
-                        return open_loans[-1]  # Index -1 returns the last item in the list.
-                unpaid = [loan for loan in matching
-                          if loan.get("returned_at") and self.loan_balance(loan)[2] > 0]
-                return unpaid[-1] if unpaid else matching[-1]
+                # Check borrowing records from the last record to the first.
+                for loan in reversed(self.data["loans"]):
+
+                    # Match the Book ID and check that the book has not been returned.
+                    if loan.get("book_id") == book_id and not loan.get("returned_at"):
+                        return loan
+
+                # Return None if no active loan is found.
+                return None
         
             # Sum earlier payments so the same loan is not counted as unpaid twice.
             def loan_total_paid(self, loan):
@@ -248,13 +239,8 @@ class LibraryInventoryModule:
                     # Hide previous borrowers, past due dates and old fines for privacy.
                     middle.append(("Current Borrower", "None"))
                 else:
-                    # Find the latest unreturned loan, or return None if no loan exists.
-                    active_loan = next(
-                        (loan for loan in reversed(self.data["loans"])
-                         if loan.get("book_id") == book_id
-                         and not loan.get("returned_at")),
-                        None
-                    )
+                    # Find the current active loan for the selected book.
+                    active_loan = self.latest_loan_for_book(book_id)
 
                     # Use book data first, then loan data if information is missing.
                     borrower = (book.get("borrower") or
