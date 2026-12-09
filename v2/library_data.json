@@ -1,5 +1,5 @@
 {
-  "next_book_number": 5,
+  "next_book_number": 9,
   "books": [
     {
       "id": "M01",
@@ -40,6 +40,46 @@
       "borrower": "Lee",
       "borrowed_at": "2026-11-08T23:35:11+08:00",
       "due_at": "2026-11-11T23:35:11+08:00"
+    },
+    {
+      "id": "M05",
+      "title": "The World After The Fall",
+      "author": "singNsong",
+      "category": "Novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M06",
+      "title": "The Little Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "category": "Children's Literature",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M07",
+      "title": "The Hobbit",
+      "author": "J.R.R. Tolkien",
+      "category": "Fantasy",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M08",
+      "title": "The Great Gatsby",
+      "author": "F. Scott Fitzgerald",
+      "category": "Classic Fiction",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
     }
   ],
   "loans": [
