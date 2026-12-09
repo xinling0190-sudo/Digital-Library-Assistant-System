@@ -445,7 +445,7 @@ class LibraryBase:
             password = self.pass_entry.get()
             
             if not staff or not password:
-                messagebox.showwarning("Missing Details", "Enter both Staff ID and Password.")
+                messagebox.showwarning("Missing Details", "Enter both Staff Name and Password.")
                 return
             
             if self.setup_mode:
@@ -475,7 +475,7 @@ class LibraryBase:
                     valid = False
 
                 if not valid:
-                    messagebox.showerror("Login Failed", "Incorrect Staff ID or Password.")
+                    messagebox.showerror("Login Failed", "Incorrect Staff Name or Password.")
                     self.pass_entry.delete(0, tk.END)
                     
                     return
