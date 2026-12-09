@@ -371,7 +371,7 @@ class LibraryBase:
             # Staff ID
             tk.Label(
                 card,
-                text="Staff ID",
+                text="Staff Name",
                 font=("Georgia", 13, "bold"),
                 bg=WHITE,
                 fg=TEXT,
