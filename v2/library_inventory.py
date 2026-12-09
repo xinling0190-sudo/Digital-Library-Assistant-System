@@ -162,14 +162,19 @@ class LibraryInventoryModule:
                 else:
                     messagebox.showinfo("Not Found", f"No book found with ID {book_id}.")
         
-            # Filter All Books / Available / Borrowed independently from ID search.
+            # Filter All Books / Available / Borrowed / Overdue independently from ID search.
             def filter_inventory(self, event=None):
                 """Show the selected availability group without requiring a Search."""
                 # Choosing Show resets the previous Book ID search.
                 self.inventory_search_entry.delete(0, tk.END)
                 choice = self.inventory_filter.get()
-                selected = [book for book in self.data["books"]
-                            if choice == "All Books" or book["status"] == choice]
+                
+                if choice == "Overdue":
+                    selected = self.summary_overdue_books()
+                else:
+                     selected = [book for book in self.data["books"]
+                                 if choice == "All Books" or book["status"] == choice]
+                
                 self.fill(self.inventory_tree, self.book_rows(selected))
                 self.display_detail_columns(
                     ["BOOK INFORMATION", "BORROWING INFORMATION", "FINE INFORMATION"],
