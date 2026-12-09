@@ -46,10 +46,10 @@
       "title": "The World After The Fall",
       "author": "singNsong",
       "category": "Novel",
-      "status": "Available",
-      "borrower": "",
-      "borrowed_at": "",
-      "due_at": ""
+      "status": "Borrowed",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-09T18:57:40+08:00",
+      "due_at": "2026-12-12T18:57:40+08:00"
     },
     {
       "id": "M06",
@@ -230,6 +230,36 @@
       "cash_received": "0.00",
       "change": "0.00",
       "payment_status": "Not Due",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M05",
+      "title": "The World After The Fall",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-09T18:57:40+08:00",
+      "due_at": "2026-12-12T18:57:40+08:00",
+      "returned_at": "",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "Not Due",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M02",
+      "title": "Worder",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-09T19:00:10+08:00",
+      "due_at": "2026-12-12T19:00:10+08:00",
+      "returned_at": "2026-12-09T19:00:20+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
       "outstanding_fine": "0.00",
       "paid_at": ""
     }
