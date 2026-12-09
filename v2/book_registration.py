@@ -167,7 +167,7 @@ class BookRegistrationModule:
         search_frame.pack(fill="x", pady=(0, 8))
 
         # Display a label to tell users to search by Book ID.
-        self.label(search_frame, "Search ID:", 9, True).pack(
+        self.label(search_frame, "Search Book ID:", 9, True).pack(
             side="left", padx=(0, 8)
        )
         
