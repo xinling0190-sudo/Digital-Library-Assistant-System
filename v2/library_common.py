@@ -526,10 +526,10 @@ class LibraryBase:
             tk.Label(
                 sidebar,
                 text="📖",
-                font=("Segoe UI Emoji", 60),
+                font=("Segoe UI Emoji", 50),
                 bg=SIDEBAR,
                 fg=WHITE
-                ).pack(pady=(20, 1))
+                ).pack(pady=(20, 8))
             
             tk.Label(
                 sidebar,
