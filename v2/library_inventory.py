@@ -70,15 +70,13 @@ class LibraryInventoryModule:
                 self.label(controls, "Search Book ID:").pack(side="left")
                 self.inventory_search_entry = tk.Entry(controls, width=14, font=("Arial", 15), relief="solid", bd=1)
                 self.inventory_search_entry.pack(side="left", padx=(7, 4))
-                # Pressing Enter in the Search ID field runs the same search function.
-                self.inventory_search_entry.bind("<Return>", self.search_inventory_by_id)
                 self.button(controls, "Search", self.search_inventory_by_id).pack(
                     side="left", padx=(0, 16)
                 )
         
                 self.label(controls, "Show:").pack(side="left")
                 self.inventory_filter = ttk.Combobox(
-                    controls, values=("All Books", "Available", "Borrowed"),
+                    controls, values=("All Books", "Available", "Borrowed", "Overdue"),
                     state="readonly", width=18
                 )
                 self.inventory_filter.set("All Books")
