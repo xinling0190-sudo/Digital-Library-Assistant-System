@@ -4,6 +4,7 @@
 from library_common import *
 
 class LibraryInventoryModule:
+            
         # Find the relevant loan record for reference without editing it.
             def latest_loan_for_book(self, book_id):
                 """Get the relevant borrowing record for displaying a book's details.
@@ -12,6 +13,7 @@ class LibraryInventoryModule:
                 prefer a returned loan with an outstanding fine; otherwise use the
                 most recent historical loan. The data itself is never modified.
                 """
+
                 # Search the loan history for records belonging to this Book ID.
                 matching = [loan for loan in self.data["loans"]
                             if loan.get("book_id") == book_id]
@@ -54,6 +56,7 @@ class LibraryInventoryModule:
                         )
                     except (ValueError, KeyError):
                         days, assessed = 0, Decimal("0")
+                
                 # Never show a negative outstanding amount after a payment.
                 outstanding = max(Decimal("0"), assessed - self.loan_total_paid(loan))
                 return days, assessed, outstanding
@@ -122,6 +125,7 @@ class LibraryInventoryModule:
                 The columns are rebuilt when a different book is selected.
                 """
                 for frame, heading, rows in zip(self.detail_frames, headings, rows_by_column):
+
                     # Clear old details before showing the currently selected book.
                     for child in frame.winfo_children():
                         child.destroy()
@@ -140,12 +144,16 @@ class LibraryInventoryModule:
             # STEP 3: Show its row, or tell the user if it cannot be found.
             def search_inventory_by_id(self, event=None):
                 """Search for one exact Book ID; do not search titles or authors."""
+
                 # Remove extra spaces and normalise letters for easier ID matching.
                 book_id = self.inventory_search_entry.get().strip().upper()
                 if not book_id:
                     messagebox.showwarning("Book ID Required", "Please enter a Book ID.")
                     return
-        
+
+                # Reset the filter when searching by Book ID.
+                self.inventory_filter.set("All Books")
+                
                 matching_books = [book for book in self.data["books"]
                                   if book["id"].upper() == book_id]
                 self.fill(self.inventory_tree, self.book_rows(matching_books))
@@ -154,6 +162,7 @@ class LibraryInventoryModule:
                     [[("", "Select a book and click View Details.")], [], []]
                 )
                 if matching_books:
+
                     # Select the only matching row so View Details is ready to use.
                     row = self.inventory_tree.get_children()[0]
                     self.inventory_tree.selection_set(row)
@@ -165,10 +174,12 @@ class LibraryInventoryModule:
             # Filter All Books / Available / Borrowed / Overdue independently from ID search.
             def filter_inventory(self, event=None):
                 """Show the selected availability group without requiring a Search."""
+
                 # Choosing Show resets the previous Book ID search.
                 self.inventory_search_entry.delete(0, tk.END)
                 choice = self.inventory_filter.get()
-                
+
+                # Use the same overdue rule as Module 5 without changing book status.
                 if choice == "Overdue":
                     selected = self.summary_overdue_books()
                 else:
@@ -224,6 +235,7 @@ class LibraryInventoryModule:
         
                 # Protect privacy: do not show previous borrowers on available books.
                 if book["status"] == "Available":
+                    
                     # Hide previous borrowers, past due dates and old fines for privacy.
                     middle.append(("Current Borrower", "None"))
                 else:

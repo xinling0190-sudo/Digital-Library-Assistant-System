@@ -9,18 +9,19 @@ class LibraryReportingModule:
             return len(self.summary_overdue_books())
     
         # STEP 1: Count Total, Available, Borrowed and Overdue books.
-        # STEP 2: Make the four summary cards clickable.
+        # STEP 2: Display the four summary cards as read-only statistics.
         # STEP 3: Add Category browsing and the Excel Download option.
         def show_summary(self):
-            """Create clickable summary cards and one switchable report table.
+            """Display summary statistics and a switchable report table.
     
             The summary is a read-only reporting feature. It never changes
             books or borrowing records, and there is no manual Refresh button.
             """
             self.new_page("LIBRARY SUMMARY & REPORTING",
-                            "Click a statistic to browse the corresponding books.")
+                        "View library statistics and browse books by category.")
             books = self.data["books"]
             total = len(books)
+
             # Count books by their CURRENT availability status, not old history.
             available = sum(book["status"] == "Available" for book in books)
             borrowed = sum(book["status"] == "Borrowed" for book in books)
@@ -33,31 +34,24 @@ class LibraryReportingModule:
                 ("Borrowed Books", borrowed, "borrowed"),
                 ("Currently Overdue Books", overdue, "overdue"),
             ]
-            self.summary_cards = {}
+            # Display summary statistics
             for index, (title, value, mode) in enumerate(cards):
-                # Use a Button so clicking anywhere on the summary card opens its records.
-                # A Button rather than a Frame makes the entire card clickable.
-                card = tk.Button(
+                card = tk.Label(
                     summary_section,
                     text=f"{title}\n{value}",
-                    command=lambda selected_mode=mode: self.show_summary_results(selected_mode),
                     bg=BLUE_LIGHT, fg=NAVY,
                     font=("Arial", 11, "bold"),
-                    activebackground=BLUE, activeforeground=NAVY,
-                    relief="flat", cursor="hand2", pady=9,
+                    relief="flat", pady=9,
                     wraplength=290
                 )
-                card.grid(row=index // 2, column=index % 2,
-                            sticky="nsew", padx=5, pady=4)
-                self.summary_cards[mode] = card
+                card.grid(row=index // 2, column=   index % 2,
+                        sticky="nsew", padx=5, pady=4)
             summary_section.columnconfigure(0, weight=1)
             summary_section.columnconfigure(1, weight=1)
     
             # Keep Export and the category selection accessible at the bottom.
             actions = tk.Frame(self.content, bg=BACKGROUND)
             actions.pack(side="bottom", fill="x", pady=(4, 0))
-            self.button(actions, "Browse Books by Category",
-                        lambda: self.show_summary_results("categories")).pack(side="left")
             self.button(actions, "EXPORT / DOWNLOAD EXCEL (.xlsx)",
                         self.download_excel).pack(side="right")
     
@@ -75,6 +69,7 @@ class LibraryReportingModule:
     
             self.summary_table_holder = tk.Frame(self.summary_report_frame, bg=WHITE)
             self.summary_table_holder.pack(fill="both", expand=True)
+
             # Start by displaying category counts in the report table.
             self.summary_mode = None
             self.summary_category = None
@@ -86,6 +81,7 @@ class LibraryReportingModule:
             today = datetime.now().astimezone().date()
             overdue_books = []
             for book in self.data["books"]:
+                
                 # Returned books must not appear in the current overdue count.
                 if book.get("status") != "Borrowed":
                     continue
@@ -100,25 +96,21 @@ class LibraryReportingModule:
                     pass
             return overdue_books
     
-        # Change only the lower table when the user clicks a statistic or category.
+        # Switch between the category list and the selected category's books.
         # This preserves the general summary and the Excel Download button.
         def show_summary_results(self, mode, category=None):
-            """Swap the lower table based on the clicked summary card or category.
+            """Display the category list or books in a selected category.
     
-            Modes: all, available, borrowed, overdue, categories, category_books.
-            Select a Category row to drill down into books of that category.
+            Modes: categories, category_books.
             """
-            self.summary_mode = mode
-            self.summary_category = category
             self.summary_back_button.pack_forget()
-            for key, button in self.summary_cards.items():
-                button.config(bg=BLUE if key == mode else BLUE_LIGHT)
     
             # Recreate just the report table; the summary cards and Export remain.
             for widget in self.summary_table_holder.winfo_children():
                 widget.destroy()
     
             books = self.data["books"]
+
             # Count the registered books in every category.
             if mode == "categories":
                 category_counts = {}
@@ -132,6 +124,7 @@ class LibraryReportingModule:
                     ("Category", "Number of Books"), widths=(250, 170))
                 self.fill(self.summary_tree, sorted(category_counts.items()))
                 # Bind a real row selection so the category acts as a drill-down.
+
                 self.summary_tree.bind("<<TreeviewSelect>>", self.open_selected_summary_category)
                 self.summary_tree.bind("<Return>", self.open_selected_summary_category)
                 return
@@ -151,6 +144,7 @@ class LibraryReportingModule:
             elif mode == "borrowed":
                 filtered = [book for book in books if book["status"] == "Borrowed"]
                 self.summary_report_heading.set(f"BORROWED BOOKS — {len(filtered)}")
+            
             # Show borrowed books whose due date has already passed.
             elif mode == "overdue":
                 filtered = self.summary_overdue_books()

@@ -102,12 +102,28 @@ def export_xlsx(file_path, sheets):
 
     for rows in sheets.values():
         row_xml = []
-        
+        column_widths = {}
+
+        # Calculate column widths based on the longest cell content.
+        for row in rows:
+            for column, value in enumerate(row, 1):
+                width = len(str(value)) + 4
+                column_widths[column] = max(
+                    column_widths.get(column, 12), width
+                )
+
+        # Set the calculated column widths in Excel.
+        cols_xml = "<cols>"
+        for column, width in sorted(column_widths.items()):
+            cols_xml += f'<col min="{column}" max="{column}" width="{min(width, 255)}" customWidth="1"/>'
+        cols_xml += "</cols>"
+
         for number, row in enumerate(rows, 1):
             row_xml.append(f'<row r="{number}">' + "".join(xml_cell(x) for x in row) + '</row>')
         sheet_xml.append('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-                         '<sheetData>' + "".join(row_xml) + '</sheetData></worksheet>')
+                         + (cols_xml if column_widths else "")
+                         + '<sheetData>' + "".join(row_xml) + '</sheetData></worksheet>')
 
     content_types = ['<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
                      '<Default Extension="xml" ContentType="application/xml"/>',
