@@ -150,10 +150,13 @@ class BookBorrowingModule:
         def open_borrow_page(self, book_id):
             """Open a borrowing page for the selected available book."""
             book = self.book_by_id(book_id)
+
+            # Check if the book exists and is available for borrowing
             if not book:
                 messagebox.showerror("Not Found", "This book could not be found.")
                 return
 
+            # Check if the book is already borrowed
             if book["status"] != "Available":
                 messagebox.showwarning(
                     "Not Available", "This book is already borrowed."
@@ -161,6 +164,7 @@ class BookBorrowingModule:
                 self.search_books()
                 return
 
+            # Calculate borrow time and due time
             borrow_time = datetime.now().astimezone()
             due_time = borrow_time + timedelta(days=LOAN_DAYS)
 
@@ -183,7 +187,7 @@ class BookBorrowingModule:
 
             tk.Label(
                 box,
-                text="available",
+                text="Available",
                 bg=WHITE,
                 fg="#16843B",
                 font=("Georgia", 10, "bold")
@@ -219,7 +223,7 @@ class BookBorrowingModule:
             ).pack(fill="x", pady=(2, 6))
             self.button(
                 box, "Cancel", dialog.destroy, bg=BLUE_LIGHT
-            ).pack(fill="x")
+            ).pack(fill="x", pady=(0, 6))
 
         def borrow_book(self, book_id, borrower_entry, dialog):
             """Record a borrowing for the selected book and save it."""
