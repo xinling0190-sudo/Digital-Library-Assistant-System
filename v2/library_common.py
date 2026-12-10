@@ -525,13 +525,13 @@ class LibraryBase:
             self.clear()
 
             # Main background
-            outer = tk.Frame(self.root, bg=WHITE)
+            outer = tk.Frame(self.root, bg=BACKGROUND)
             outer.pack(fill="both", expand=True)
 
             # Center login card
             card = tk.Frame(
                 outer,
-                bg=BACKGROUND,
+                bg=WHITE,
                 padx=60,
                 pady=45,
                 highlightbackground=BORDER,
@@ -544,7 +544,7 @@ class LibraryBase:
                 card,
                 text="📖",
                 font=("Segoe UI Emoji", 50),
-                bg=BACKGROUND,
+                bg=WHITE,
                 fg=NAVY
             ).pack(pady=(0, 8))
 
@@ -553,7 +553,7 @@ class LibraryBase:
                 card,
                 text="DIGITAL LIBRARY",
                 font=("Georgia", 22, "bold"),
-                bg=BACKGROUND,
+                bg=WHITE,
                 fg=NAVY
             ).pack(pady=3)
 
@@ -733,7 +733,7 @@ class LibraryBase:
             """Create modern sidebar and main content layout."""
             self.clear()
 
-            shell = tk.Frame(self.root, bg=BACKGROUND)
+            shell = tk.Frame(self.root, bg=PURESOFTWHITE)
             shell.pack(fill="both", expand=True)
 
             # ==============================================
