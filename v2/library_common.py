@@ -842,23 +842,36 @@ class LibraryBase:
 
             def set_active(button):
                 for item in self.menu_buttons:
-                    item.active = item is button
-                    item.itemconfigure(item.shape, fill=SIDEBAR)
-                    item.itemconfigure(item.label, fill=WHITE)
+                    item.configure(
+                        bg=SIDEBAR_HOVER,
+                        fg="#E4EDF5"
+                    )
 
-                button.itemconfigure(button.shape, fill=WHITE)
-                button.itemconfigure(button.label, fill=NAVY)
+                button.configure(
+                    bg=BLUE,
+                    fg=WHITE
+                )
 
             for text, action in menu:
-                btn = tk.Canvas(
+
+                btn = tk.Button(
                     sidebar,
-                    height=50,
-                    bg=SIDEBAR,
-                    highlightthickness=0,
+                    text=text,
+                    command=lambda a=action: a(),
+                    bg=SIDEBAR_HOVER,
+                    fg="#E4EDF5",
+                    activebackground=BLUE,
+                    activeforeground=WHITE,
+                    anchor="w",
+                    relief="flat",
+                    bd=0,
+                    padx=15,
+                    pady=14,
+                    font=("Georgia", 12),
                     cursor="hand2"
                 )
 
-                btn.pack(fill="x", pady=2)
+                btn.pack(fill="x", padx=12, pady=4)
                 self.menu_buttons.append(btn)
 
                 # Store menu action
