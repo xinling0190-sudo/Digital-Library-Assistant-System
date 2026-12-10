@@ -176,7 +176,7 @@ class BookBorrowingModule:
             dialog.transient(self.root)
             dialog.grab_set()
 
-            box = tk.Frame(dialog, bg=WHITE, padx=22, pady=18)
+            box = tk.Frame(dialog, bg=WHITE, padx=22, pady=30)
             box.pack(fill="both", expand=True, padx=12, pady=12)
 
             self.label(box, "BORROW BOOK", 16, True).pack(pady=(0, 12))
