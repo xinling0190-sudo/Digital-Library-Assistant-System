@@ -36,18 +36,21 @@ DAILY_FINE = Decimal("0.50")
 # COLOUR SETTINGS
 # ==================================================
 # Define the colours used throughout the system.
-NAVY = "#042B5B"
+NAVY = "#144274"
 BLUE = "#3789C7"
 BLUE_LIGHT = "#E8F2FB"
+ROYALBLUE = "#144C84"
+ICEBLUE = "#DDEEFD"
+PURESOFTWHITE = "#FDFDFE"
 
-BACKGROUND = "#F3F6FA"
+BACKGROUND = "#F5F9F1"
 WHITE = "#FFFFFF"
 BORDER = "#DCE5EF"
 
 TEXT = "#162638"
 TEXT_LIGHT = "#718096"
 
-SIDEBAR = "#004981"
+SIDEBAR = "#124072"
 SIDEBAR_HOVER = "#3178AF"
 
 def read_json(path, default):
