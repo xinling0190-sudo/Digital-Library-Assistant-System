@@ -6,7 +6,7 @@ from library_common import *
 class BookReturnModule:
         def show_return(self):
             """Show borrowed books and a Return button to process cash fine payments."""
-            self.new_page("BOOK RETURN MANAGEMENT", "Late fee: RM0.50 per overdue day after 3 days.")
+            self.new_page("BOOK RETURN MANAGEMENT", "Late fee: RM0.50 per overdue day after 14 days.")
 
             form = self.section("RETURN A BOOK")
 
