@@ -145,7 +145,7 @@ class BookBorrowingModule:
                         bottom,
                         text="Borrow",
                         command=lambda book_id=book["id"]: self.open_borrow_page(book_id),
-                        bg=BLUE,
+                        bg=ROYALBLUE,
                         fg=WHITE,
                         activebackground=SIDEBAR_HOVER,
                         activeforeground=WHITE,
