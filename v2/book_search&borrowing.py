@@ -94,7 +94,7 @@ class BookBorrowingModule:
                 card = tk.Frame(
                     self.book_cards,
                     bg=WHITE,
-                    highlightbackground="#D5DEE8",
+                    highlightbackground=POWERBLUE,
                     highlightthickness=2,
                     padx=12,
                     pady=11
@@ -145,7 +145,7 @@ class BookBorrowingModule:
                         bottom,
                         text="Borrow",
                         command=lambda book_id=book["id"]: self.open_borrow_page(book_id),
-                        bg=ROYALBLUE,
+                        bg=POWERBLUE,
                         fg=WHITE,
                         activebackground=SIDEBAR_HOVER,
                         activeforeground=WHITE,
