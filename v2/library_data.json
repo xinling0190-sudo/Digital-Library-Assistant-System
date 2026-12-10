@@ -38,8 +38,8 @@
       "category": "Novel",
       "status": "Borrowed",
       "borrower": "Lee",
-      "borrowed_at": "2026-12-09T18:57:40+08:00",
-      "due_at": "2026-12-12T18:57:40+08:00"
+      "borrowed_at": "2026-11-09T18:57:40+08:00",
+      "due_at": "2026-11-12T18:57:40+08:00"
     },
     {
       "id": "M06",
@@ -257,8 +257,8 @@
       "book_id": "M05",
       "title": "The World After The Fall",
       "borrower": "Lee",
-      "borrowed_at": "2026-12-09T18:57:40+08:00",
-      "due_at": "2026-12-12T18:57:40+08:00",
+      "borrowed_at": "2026-11-09T18:57:40+08:00",
+      "due_at": "2026-11-12T18:57:40+08:00",
       "returned_at": "",
       "overdue_days": 0,
       "fine": "0.00",
