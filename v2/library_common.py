@@ -37,18 +37,18 @@ DAILY_FINE = Decimal("0.50")
 # ==================================================
 # Define the colours used throughout the system.
 NAVY = "#5B1704"
-BLUE = "#CF6F5E"
+BLUE = "#6D4350"
 BLUE_LIGHT = "#E8F2FB"
 
-BACKGROUND = "#FFECE3"
+BACKGROUND = "#FBF5F0"
 WHITE = "#FFFFFF"
 BORDER = "#EFD1CA"
 
 TEXT = "#000000"
 TEXT_LIGHT = "#718096"
 
-SIDEBAR = "#7B220A"
-SIDEBAR_HOVER = "#C04E3D"
+SIDEBAR = "#5E3944"
+SIDEBAR_HOVER = "#FBEAD8"
 
 def read_json(path, default):
     """Read a JSON file; missing files use a default, corrupt files raise an error."""
