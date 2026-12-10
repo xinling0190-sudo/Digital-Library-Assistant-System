@@ -176,7 +176,7 @@ class BookBorrowingModule:
             dialog.transient(self.root)
             dialog.grab_set()
 
-            box = tk.Frame(dialog, bg=WHITE, padx=22, pady=30)
+            box = tk.Frame(dialog, bg=WHITE, padx=22, pady=18)
             box.pack(fill="both", expand=True, padx=12, pady=12)
 
             self.label(box, "BORROW BOOK", 16, True).pack(pady=(0, 12))
@@ -223,7 +223,7 @@ class BookBorrowingModule:
             ).pack(fill="x", pady=(2, 6))
             self.button(
                 box, "Cancel", dialog.destroy, bg=BLUE_LIGHT
-            ).pack(fill="x", pady=(0, 6))
+            ).pack(fill="x")
 
         def borrow_book(self, book_id, borrower_entry, dialog):
             """Record a borrowing for the selected book and save it."""
