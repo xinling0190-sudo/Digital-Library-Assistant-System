@@ -850,7 +850,7 @@ class LibraryBase:
                     )
 
                 button.configure(
-                    bg=ICEBLUE,
+                    bg=BLUE_LIGHT,
                     fg=NAVY
                 )
 
