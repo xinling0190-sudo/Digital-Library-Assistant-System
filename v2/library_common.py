@@ -754,7 +754,7 @@ class LibraryBase:
             """Create modern sidebar and main content layout."""
             self.clear()
 
-            shell = tk.Frame(self.root, bg=PURESOFTWHITE)
+            shell = tk.Frame(self.root, bg=BACKGROUND)
             shell.pack(fill="both", expand=True)
 
             # ==============================================
