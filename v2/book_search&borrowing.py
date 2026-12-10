@@ -94,7 +94,7 @@ class BookBorrowingModule:
                 card = tk.Frame(
                     self.book_cards,
                     bg=WHITE,
-                    highlightbackground=POWERBLUE,
+                    highlightbackground="#D5DEE8",
                     highlightthickness=2,
                     padx=12,
                     pady=11
