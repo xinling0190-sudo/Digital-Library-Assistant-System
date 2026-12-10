@@ -13,7 +13,7 @@ from library_common import *
 
 # Create the Book Registration module.
 class BookRegistrationModule:
-    """Book registration interface and CRUD operations."""
+    """Book registration interface and Add,Update,Delete,View All operations."""
 
     # Display the Book Registration page.
     def show_registration(self):
