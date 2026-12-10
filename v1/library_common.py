@@ -257,13 +257,34 @@ class LibraryBase:
             self.staff_entry.pack(fill="x", pady=(3, 10))
             self.label(card, "Password").pack(anchor="w")
             self.pass_entry = tk.Entry(card, font=("Arial", 11), show="*", width=33)
-            self.pass_entry.pack(fill="x", pady=(3, 12))
+            self.pass_entry.pack(fill="x", pady=(3, 4))
+
+            self.password_visible = tk.BooleanVar(value=False)
+            tk.Checkbutton(
+                card,
+                text="Show Password",
+                variable=self.password_visible,
+                command=self.toggle_password,
+                bg=WHITE,
+                fg=TEXT,
+                activebackground=WHITE,
+                activeforeground=NAVY,
+                selectcolor=WHITE,
+                font=("Arial", 10),
+                cursor="hand2"
+            ).pack(anchor="w", pady=(0, 12))
+
             self.pass_entry.bind("<Return>", lambda event: self.login())
             self.button(card, "CREATE STAFF ACCOUNT" if self.setup_mode else "LOGIN",
                         self.login).pack(fill="x")
             self.staff_entry.focus_set()
-            
-        
+
+
+        def toggle_password(self):
+            """Switch the login password between masked and visible text."""
+            self.pass_entry.config(show="" if self.password_visible.get() else "*")
+
+
         def login(self):
             """Create a salted-hash account on first launch, or verify an existing login."""
             staff = self.staff_entry.get().strip()
