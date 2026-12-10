@@ -51,7 +51,7 @@ TEXT = "#162638"
 TEXT_LIGHT = "#718096"
 
 SIDEBAR = "#124072"
-SIDEBAR_HOVER = "#3178AF"
+SIDEBAR_HOVER = "#78A9CE"
 
 def read_json(path, default):
     """Read a JSON file; missing files use a default, corrupt files raise an error."""
@@ -606,7 +606,7 @@ class LibraryBase:
 
             self.staff_entry = tk.Entry(
                 card,
-                font=("Georgia", 11),
+                font=("Arial", 11),
                 width=34,
                 relief="solid",
                 bd=1,
@@ -629,7 +629,7 @@ class LibraryBase:
             # Password entry with masked text
             self.pass_entry = tk.Entry(
                 card,
-                font=("Georgia", 11),
+                font=("Arial", 11),
                 width=34,
                 show="*",
                 relief="solid",
