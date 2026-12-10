@@ -171,13 +171,16 @@ class BookBorrowingModule:
             dialog = tk.Toplevel(self.root)
             dialog.title("Borrow Book")
             dialog.configure(bg=BACKGROUND)
-            dialog.geometry("430x470")
+            dialog.geometry("430x500")
             dialog.resizable(False, False)
             dialog.transient(self.root)
             dialog.grab_set()
 
             box = tk.Frame(dialog, bg=WHITE, padx=22, pady=18)
             box.pack(fill="both", expand=True, padx=12, pady=12)
+
+            actions = tk.Frame(box, bg=WHITE)
+            actions.pack(side="bottom", fill="x", pady=(8, 0))
 
             self.label(box, "BORROW BOOK", 16, True).pack(pady=(0, 12))
             self.label(box, f"Book ID: {book['id']}", 11).pack(anchor="w", pady=3)
@@ -211,19 +214,20 @@ class BookBorrowingModule:
 
             self.label(box, "Borrower Name:", 11).pack(anchor="w", pady=(4, 3))
             borrower_entry = tk.Entry(
-                box, font=("Arial", 12), relief="solid", bd=1
+                box, font=("Arial", 14), relief="solid", bd=1, ipady=4
             )
-            borrower_entry.pack(fill="x", pady=(0, 12))
+            borrower_entry.pack(fill="x", pady=(0, 12), ipady=8)
             borrower_entry.focus_set()
 
             self.button(
-                box,
+                actions,
                 "Borrow Book",
                 lambda: self.borrow_book(book_id, borrower_entry, dialog)
-            ).pack(fill="x", pady=(2, 6))
+            ).pack(fill="x", pady=(0, 6), ipady=2)
+            
             self.button(
-                box, "Cancel", dialog.destroy, bg=BLUE_LIGHT
-            ).pack(fill="x")
+                actions, "Cancel", dialog.destroy, bg=BLUE_LIGHT
+            ).pack(fill="x", ipady=2)
 
         def borrow_book(self, book_id, borrower_entry, dialog):
             """Record a borrowing for the selected book and save it."""
