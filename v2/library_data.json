@@ -1,5 +1,5 @@
 {
-  "next_book_number": 9,
+  "next_book_number": 10,
   "books": [
     {
       "id": "M01",
@@ -76,6 +76,16 @@
       "title": "The Great Gatsby",
       "author": "F. Scott Fitzgerald",
       "category": "Classic Fiction",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M09",
+      "title": "The Old Man and the Sea",
+      "author": "Ernest Hemingway",
+      "category": "Novel",
       "status": "Available",
       "borrower": "",
       "borrowed_at": "",

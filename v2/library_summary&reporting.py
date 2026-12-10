@@ -27,27 +27,30 @@ class LibraryReportingModule:
             overdue = self.currently_overdue_count()
     
             summary_section = self.section("GENERAL SUMMARY")
+
+            # Set different colours for each summary card.
             cards = [
-                ("Total Registered Books", total),
-                ("Available Books", available),
-                ("Borrowed Books", borrowed),
-                ("Currently Overdue Books", overdue),
+                ("Total Registered Books", total, "#CFE3F8", NAVY),
+                ("Available Books", available, "#D5EEDC", "#24643A"),
+                ("Borrowed Books", borrowed, "#FFF0BF", "#946200"),
+                ("Currently Overdue Books", overdue, "#FADADA", "#B42318"),
             ]
 
-            # Display summary statistics
-            # Get both the index and values of each summary card.
-            for index, (title, value) in enumerate(cards):
+            # Display summary statistics with their respective colours.
+            for index, (title, value, bg_color, fg_color) in enumerate(cards):
                 card = tk.Label(
                     summary_section,
                     text=f"{title}\n{value}",
-                    bg=BLUE_LIGHT, fg=NAVY,
+                    bg=bg_color, fg=fg_color,
                     font=("Arial", 11, "bold"),
                     relief="flat", pady=9,
                     wraplength=290
                 )
-                # Use division and remainder to arrange four cards in two rows and two columns.
+
+                # Arrange four cards in two rows and two columns.
                 card.grid(row=index // 2, column=index % 2,
                         sticky="nsew", padx=5, pady=4)
+
             summary_section.columnconfigure(0, weight=1)
             summary_section.columnconfigure(1, weight=1)
     

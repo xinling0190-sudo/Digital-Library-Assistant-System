@@ -84,80 +84,287 @@ def calculate_fine(due_iso, return_iso):
     return days, DAILY_FINE * days
 
 def export_xlsx(file_path, sheets):
-    """Write a real .xlsx workbook using only Python's standard library.
+    """Export library records with formatted Excel worksheets."""
 
-    The workbook stores cell contents as inline strings and has no macros.
-    This avoids installing extra packages when only tkinter/standard library
-    modules are allowed by the lecturer.
-    """
+    # Define the background and font colour of each style.
+    colours = [
+        ("FFFFFF", "042B5B"),  # 0: Normal
+        ("124072", "FFFFFF"),  # 1: Header
+        ("F1F6FC", "042B5B"),  # 2: Alternate row
+        ("CFE3F8", "042B5B"),  # 3: Total
+        ("D5EEDC", "24643A"),  # 4: Available / Paid
+        ("FFF0BF", "946200"),  # 5: Borrowed
+        ("FADADA", "B42318"),  # 6: Overdue / Unpaid
+    ]
 
-    def xml_cell(value):
+    xml_header = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    sheet_ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    rel_ns = 'http://schemas.openxmlformats.org/package/2006/relationships'
+    office_ns = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+
+    # Build Excel fonts, background fills and cell styles.
+    fonts = []
+    fills = [
+        '<fill><patternFill patternType="none"/></fill>',
+        '<fill><patternFill patternType="gray125"/></fill>'
+    ]
+    styles = []
+
+    for index, (background, foreground) in enumerate(colours):
+        bold = '<b/>' if index not in (0, 2) else ''
+
+        fonts.append(
+            f'<font>{bold}<sz val="11"/>'
+            f'<color rgb="FF{foreground}"/>'
+            '<name val="Calibri"/></font>'
+        )
+
+        fills.append(
+            '<fill><patternFill patternType="solid">'
+            f'<fgColor rgb="FF{background}"/>'
+            '<bgColor indexed="64"/>'
+            '</patternFill></fill>'
+        )
+
+        styles.append(
+            f'<xf numFmtId="0" fontId="{index}" '
+            f'fillId="{index + 2}" borderId="0" xfId="0" '
+            'applyFont="1" applyFill="1"/>'
+        )
+
+    # Combine the formatting rules into styles.xml.
+    styles_xml = (
+        xml_header
+        + f'<styleSheet xmlns="{sheet_ns}">'
+        + f'<fonts count="{len(fonts)}">'
+        + ''.join(fonts) + '</fonts>'
+        + f'<fills count="{len(fills)}">'
+        + ''.join(fills) + '</fills>'
+        + '<borders count="1"><border><left/><right/>'
+          '<top/><bottom/><diagonal/></border></borders>'
+        + '<cellStyleXfs count="1"><xf numFmtId="0" '
+          'fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+        + f'<cellXfs count="{len(styles)}">'
+        + ''.join(styles) + '</cellXfs>'
+        + '<cellStyles count="1"><cellStyle name="Normal" '
+          'xfId="0" builtinId="0"/></cellStyles>'
+        + '</styleSheet>'
+    )
+
+    def xml_cell(value, style):
+        """Write a cell with its selected Excel style."""
+
         text = "" if value is None else str(value)
-        # Prevent Excel formula injection when a book title begins with =, +, - or @.
+
+        # Prevent Excel formula injection.
         if text.lstrip().startswith(("=", "+", "-", "@")):
             text = "'" + text
-        return f'<c t="inlineStr"><is><t>{escape(text)}</t></is></c>'
 
+        return (
+            f'<c s="{style}" t="inlineStr"><is>'
+            f'<t xml:space="preserve">{escape(text)}</t>'
+            '</is></c>'
+        )
+
+    def cell_style(name, number, row, column):
+        """Choose a colour based on worksheet and cell data."""
+
+        # Use dark blue for the header row.
+        if number == 1:
+            return 1
+
+        # Alternate between white and light blue rows.
+        normal = 2 if number % 2 == 0 else 0
+        value = row[column - 1]
+
+        # SHEET 1: Book Inventory
+        if name == "Book Inventory":
+            status = row[4]
+
+            # Highlight currently overdue books and their due dates.
+            if column in (5, 8) and status == "Borrowed":
+                try:
+                    due_date = datetime.fromisoformat(row[7]).date()
+
+                    if due_date < datetime.now().astimezone().date():
+                        return 6
+
+                except (ValueError, TypeError):
+                    pass
+
+            # Apply colours according to book status.
+            if column == 5:
+                return {
+                    "Available": 4,
+                    "Borrowed": 5,
+                    "Overdue": 6
+                }.get(status, normal)
+
+        # SHEET 2: Borrowing and Fines
+        elif name == "Borrowing and Fines":
+
+            # Highlight payment status.
+            if column == 11:
+                return {
+                    "Paid": 4,
+                    "Unpaid": 6
+                }.get(value, normal)
+
+            # Highlight overdue days and positive fine amounts.
+            if column in (7, 8, 12):
+                try:
+                    if Decimal(str(value)) > 0:
+                        return 6
+
+                except (InvalidOperation, ValueError):
+                    pass
+
+        # SHEET 3: Library Summary
+        elif name == "Library Summary":
+
+            # Apply the header style to the category table.
+            if row[0] == "Category":
+                return 1
+
+            # Keep empty separator rows white.
+            if not row[0]:
+                return 0
+
+            return {
+                "Total Registered Books": 3,
+                "Available Books": 4,
+                "Borrowed Books": 5,
+                "Currently Overdue Books": 6
+            }.get(row[0], normal)
+
+        return normal
+
+    # Create each worksheet with its selected cell styles.
     sheet_xml = []
 
-    for rows in sheets.values():
+    for name, rows in sheets.items():
         row_xml = []
-        column_widths = {}
-
-        # Calculate column widths based on the longest cell content.
-        for row in rows:
-            for column, value in enumerate(row, 1):
-                width = len(str(value)) + 4
-                column_widths[column] = max(
-                    column_widths.get(column, 12), width
-                )
-
-        # Set the calculated column widths in Excel.
-        cols_xml = "<cols>"
-        for column, width in sorted(column_widths.items()):
-            cols_xml += f'<col min="{column}" max="{column}" width="{min(width, 255)}" customWidth="1"/>'
-        cols_xml += "</cols>"
 
         for number, row in enumerate(rows, 1):
-            row_xml.append(f'<row r="{number}">' + "".join(xml_cell(x) for x in row) + '</row>')
-        sheet_xml.append('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-                         '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-                         + (cols_xml if column_widths else "")
-                         + '<sheetData>' + "".join(row_xml) + '</sheetData></worksheet>')
+            cells = ''.join(
+                xml_cell(
+                    value,
+                    cell_style(name, number, row, column)
+                )
+                for column, value in enumerate(row, 1)
+            )
 
-    content_types = ['<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
-                     '<Default Extension="xml" ContentType="application/xml"/>',
-                     '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>']
-    
-    for i in range(len(sheets)):
-        content_types.append(f'<Override PartName="/xl/worksheets/sheet{i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>')
+            row_xml.append(f'<row r="{number}">{cells}</row>')
 
-    workbook = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-                '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
-                'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>']
-    relations = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
-                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">']
-    
+        # Adjust column widths according to cell content.
+        widths = []
+
+        for column, values in enumerate(zip(*rows), 1):
+            width = min(
+                45,
+                max(12, max(len(str(v)) for v in values) + 3)
+            )
+
+            widths.append(
+                f'<col min="{column}" max="{column}" '
+                f'width="{width}" customWidth="1"/>'
+            )
+
+        # Freeze the first row so the header remains visible.
+        sheet_xml.append(
+            xml_header
+            + f'<worksheet xmlns="{sheet_ns}">'
+            + '<sheetViews><sheetView workbookViewId="0">'
+              '<pane ySplit="1" topLeftCell="A2" '
+              'activePane="bottomLeft" state="frozen"/>'
+              '</sheetView></sheetViews>'
+            + '<cols>' + ''.join(widths) + '</cols>'
+            + '<sheetData>' + ''.join(row_xml)
+            + '</sheetData></worksheet>'
+        )
+
+    # Register workbook, worksheets and styles.xml.
+    content_types = [
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+        '<Default Extension="xml" ContentType="application/xml"/>',
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>',
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+    ]
+
+    workbook = [
+        xml_header
+        + f'<workbook xmlns="{sheet_ns}" '
+          f'xmlns:r="{office_ns}"><sheets>'
+    ]
+
+    relations = [
+        xml_header + f'<Relationships xmlns="{rel_ns}">'
+    ]
+
     for i, name in enumerate(sheets, 1):
-        workbook.append(f'<sheet name="{escape(name)}" sheetId="{i}" r:id="rId{i}"/>')
-        relations.append(f'<Relationship Id="rId{i}" '
-                         'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" '
-                         f'Target="worksheets/sheet{i}.xml"/>')
+        content_types.append(
+            f'<Override PartName="/xl/worksheets/sheet{i}.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        )
+
+        workbook.append(
+            f'<sheet name="{escape(name)}" '
+            f'sheetId="{i}" r:id="rId{i}"/>'
+        )
+
+        relations.append(
+            f'<Relationship Id="rId{i}" '
+            f'Type="{office_ns}/worksheet" '
+            f'Target="worksheets/sheet{i}.xml"/>'
+        )
+
+    # Connect the workbook to the formatting file.
+    relations.append(
+        f'<Relationship Id="rId{len(sheets) + 1}" '
+        f'Type="{office_ns}/styles" Target="styles.xml"/>'
+    )
+
     workbook.append('</sheets></workbook>')
     relations.append('</Relationships>')
 
+    # Save the complete Excel workbook.
     with ZipFile(file_path, "w", ZIP_DEFLATED) as archive:
-        archive.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?>'
-                         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
-                         + "".join(content_types) + '</Types>')
-        archive.writestr('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?>'
-                         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-                         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
-                         'Target="xl/workbook.xml"/></Relationships>')
-        archive.writestr('xl/workbook.xml', "".join(workbook))
-        archive.writestr('xl/_rels/workbook.xml.rels', "".join(relations))
+
+        archive.writestr(
+            '[Content_Types].xml',
+            xml_header
+            + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            + ''.join(content_types)
+            + '</Types>'
+        )
+
+        archive.writestr(
+            '_rels/.rels',
+            xml_header
+            + f'<Relationships xmlns="{rel_ns}">'
+            + f'<Relationship Id="rId1" '
+              f'Type="{office_ns}/officeDocument" '
+              'Target="xl/workbook.xml"/>'
+            + '</Relationships>'
+        )
+
+        archive.writestr(
+            'xl/workbook.xml',
+            ''.join(workbook)
+        )
+
+        archive.writestr(
+            'xl/_rels/workbook.xml.rels',
+            ''.join(relations)
+        )
+
+        archive.writestr('xl/styles.xml', styles_xml)
+
         for i, content in enumerate(sheet_xml, 1):
-            archive.writestr(f'xl/worksheets/sheet{i}.xml', content)
+            archive.writestr(
+                f'xl/worksheets/sheet{i}.xml',
+                content
+            )
 
 
 class LibraryBase:
