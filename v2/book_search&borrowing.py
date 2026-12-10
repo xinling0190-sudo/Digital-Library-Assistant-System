@@ -171,7 +171,7 @@ class BookBorrowingModule:
             dialog = tk.Toplevel(self.root)
             dialog.title("Borrow Book")
             dialog.configure(bg=BACKGROUND)
-            dialog.geometry("430x500")
+            dialog.geometry("430x560")
             dialog.resizable(False, False)
             dialog.transient(self.root)
             dialog.grab_set()
@@ -206,17 +206,31 @@ class BookBorrowingModule:
                 f"Overdue Time: {due_time:%d/%m/%Y %I:%M %p}",
                 10
             ).pack(anchor="w", pady=2)
+
             self.label(
                 box,
                 f"Loan Period: {LOAN_DAYS} days",
                 10
             ).pack(anchor="w", pady=(2, 8))
 
-            self.label(box, "Borrower Name:", 11).pack(anchor="w", pady=(4, 3))
-            borrower_entry = tk.Entry(
-                box, font=("Arial", 11), relief="solid", bd=1
+            self.label(box, "Borrower Name:", 11).pack(
+                anchor="w", pady=(4, 5)
             )
-            borrower_entry.pack(fill="x", pady=(0, 12), ipady=8)
+
+            borrower_entry = tk.Entry(
+                box,
+                font=("Arial", 12),
+                relief="solid",
+                bd=1,
+                bg="white"
+            )
+
+            borrower_entry.pack(
+                fill="x",
+                pady=(0, 12),
+                ipady=10
+            )
+
             borrower_entry.focus_set()
 
             self.button(
