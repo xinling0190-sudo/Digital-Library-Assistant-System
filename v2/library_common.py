@@ -51,7 +51,7 @@ TEXT = "#162638"
 TEXT_LIGHT = "#718096"
 
 SIDEBAR = "#124072"
-SIDEBAR_HOVER = "#78A9CE"
+SIDEBAR_HOVER = "#236495"
 
 def read_json(path, default):
     """Read a JSON file; missing files use a default, corrupt files raise an error."""
