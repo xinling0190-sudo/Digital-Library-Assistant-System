@@ -525,13 +525,13 @@ class LibraryBase:
             self.clear()
 
             # Main background
-            outer = tk.Frame(self.root, bg=BACKGROUND)
+            outer = tk.Frame(self.root, bg=WHITE)
             outer.pack(fill="both", expand=True)
 
             # Center login card
             card = tk.Frame(
                 outer,
-                bg=WHITE,
+                bg=BACKGROUND,
                 padx=60,
                 pady=45,
                 highlightbackground=BORDER,
@@ -544,7 +544,7 @@ class LibraryBase:
                 card,
                 text="📖",
                 font=("Segoe UI Emoji", 50),
-                bg=WHITE,
+                bg=BACKGROUND,
                 fg=NAVY
             ).pack(pady=(0, 8))
 
@@ -553,7 +553,7 @@ class LibraryBase:
                 card,
                 text="DIGITAL LIBRARY",
                 font=("Georgia", 22, "bold"),
-                bg=WHITE,
+                bg=BACKGROUND,
                 fg=NAVY
             ).pack(pady=3)
 
