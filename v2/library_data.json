@@ -1,5 +1,5 @@
 {
-  "next_book_number": 11,
+  "next_book_number": 12,
   "books": [
     {
       "id": "M01",
@@ -75,7 +75,7 @@
       "id": "M09",
       "title": "Python Basic",
       "author": "Jan",
-      "category": "novel",
+      "category": "Novel",
       "status": "Available",
       "borrower": "",
       "borrowed_at": "",
@@ -86,6 +86,16 @@
       "title": "Harry Potter",
       "author": "bb",
       "category": "bb",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M11",
+      "title": "The Old Man and the Sea",
+      "author": "Ernest Miller Hemingway",
+      "category": "Novel",
       "status": "Available",
       "borrower": "",
       "borrowed_at": "",
