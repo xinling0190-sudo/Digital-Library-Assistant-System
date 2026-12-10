@@ -214,7 +214,7 @@ class BookBorrowingModule:
 
             self.label(box, "Borrower Name:", 11).pack(anchor="w", pady=(4, 3))
             borrower_entry = tk.Entry(
-                box, font=("Arial", 14), relief="solid", bd=1, ipady=4
+                box, font=("Arial", 14), relief="solid", bd=1, ipady=1
             )
             borrower_entry.pack(fill="x", pady=(0, 12), ipady=8)
             borrower_entry.focus_set()
