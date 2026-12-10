@@ -75,7 +75,7 @@ class BookRegistrationModule:
     def create_page_heading(self, parent, heading, description):
         """Create a title and description for a page."""
 
-        heading_frame = tk.Frame(parent, bg=BACKGROUND)
+        heading_frame = tk.Frame(parent, bg=WHITE)
         heading_frame.pack(fill="x", padx=18, pady=(15, 10))
 
         self.label(heading_frame, heading, 14, True).pack(anchor="w")
@@ -219,7 +219,7 @@ class BookRegistrationModule:
         self.registration_status = self.create_status_message(self.add_page, "Enter book information above.")
 
         # Create the area for action buttons.
-        actions = tk.Frame(self.add_page, bg=BACKGROUND)
+        actions = tk.Frame(self.add_page, bg=WHITE)
         actions.pack(fill="x", padx=18, pady=(0, 10))
 
         # Create the Add Book button.
@@ -334,7 +334,7 @@ class BookRegistrationModule:
         self.update_entries = self.create_book_form(self.update_page)
 
         # Create the Update button area.
-        update_actions = tk.Frame(self.update_page, bg=BACKGROUND)
+        update_actions = tk.Frame(self.update_page, bg=WHITE)
         update_actions.pack(fill="x", padx=18, pady=(0, 5))
 
         # Create the Update Book button.
@@ -478,7 +478,7 @@ class BookRegistrationModule:
         self.delete_entries = self.create_book_form(self.delete_page)
 
         # Create the Delete button area.
-        delete_actions = tk.Frame(self.delete_page, bg=BACKGROUND)
+        delete_actions = tk.Frame(self.delete_page, bg=WHITE)
         delete_actions.pack(fill="x", padx=18, pady=(0, 5))
 
         # Create the Delete Book button.
