@@ -626,6 +626,7 @@ class LibraryBase:
                 anchor="w"
             ).pack(fill="x")
 
+            # Password entry with masked text
             self.pass_entry = tk.Entry(
                 card,
                 font=("Georgia", 11),
@@ -639,6 +640,7 @@ class LibraryBase:
             )
             self.pass_entry.pack(fill="x", ipady=8, pady=(6, 4))
 
+            # Show/hide password checkbox
             self.password_visible = tk.BooleanVar(value=False)
             tk.Checkbutton(
                 card,
@@ -843,13 +845,13 @@ class LibraryBase:
             def set_active(button):
                 for item in self.menu_buttons:
                     item.configure(
-                        bg=SIDEBAR_HOVER,
+                        bg=SIDEBAR,
                         fg="#E4EDF5"
                     )
 
                 button.configure(
-                    bg=BLUE,
-                    fg=WHITE
+                    bg=WHITE,
+                    fg=NAVY
                 )
 
             for text, action in menu:
