@@ -34,7 +34,7 @@ class BookRegistrationModule:
 
         # Set the style of the notebook tabs.
         style = ttk.Style()
-        style.configure("Library.TNotebook", background=ICEBLUE, borderwidth=0)
+        style.configure("Library.TNotebook", background=BACKGROUND, borderwidth=0)
         style.configure("Library.TNotebook.Tab", font=("Arial", 10, "bold"), padding=(22, 11), background=BLUE_LIGHT, foreground=NAVY)
         style.map("Library.TNotebook.Tab", background=[("selected", NAVY)], foreground=[("selected", WHITE)])
 
