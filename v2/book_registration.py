@@ -48,10 +48,10 @@ class BookRegistrationModule:
         self.registration_notebook.pack(fill="both", expand=True, padx=8, pady=5)
 
         # Create four pages.
-        self.add_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
-        self.update_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
-        self.delete_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
-        self.view_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
+        self.add_page = tk.Frame(self.registration_notebook, bg=WHITE)
+        self.update_page = tk.Frame(self.registration_notebook, bg=WHITE)
+        self.delete_page = tk.Frame(self.registration_notebook, bg=WHITE)
+        self.view_page = tk.Frame(self.registration_notebook, bg=WHITE)
 
         # Add the four pages to the tab menu.
         self.registration_notebook.add(self.add_page, text="  ADD  ")
