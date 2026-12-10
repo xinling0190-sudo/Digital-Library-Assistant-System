@@ -195,14 +195,39 @@ class LibraryReportingModule:
                         "Overdue Days", "Fine (RM)", "Cash (RM)", "Change (RM)", "Payment Status",
                         "Outstanding Fine (RM)", "Paid At")]
             
-            # Sort borrowing records by Book ID while preserving the original data.
-            loans.extend((l.get("book_id", ""), l.get("title", ""), l.get("borrower", ""),
-                            l.get("borrowed_at", ""), l.get("due_at", ""), l.get("returned_at", ""),
-                            l.get("overdue_days", 0), l.get("fine", "0.00"),
-                            l.get("cash_received", "0.00"), l.get("change", "0.00"),
-                            l.get("payment_status", ""), l.get("outstanding_fine", "0.00"),
-                            l.get("paid_at", "")) for l in sorted(
-                                self.data["loans"], key=lambda loan: loan.get("book_id", "")))
+            # Export borrowing records in Book ID order.
+            for loan in sorted(self.data["loans"],
+                            key=lambda loan: loan.get("book_id", "")):
+
+                # Copy the record without modifying the original stored data.
+                record = loan.copy()
+
+                # Update the current fine for active loans only.
+                if not record.get("returned_at"):
+                    days, total_fine, outstanding = self.loan_balance(record)
+
+                    if days > 0:
+                        record["overdue_days"] = days
+                        record["fine"] = f"{total_fine:.2f}"
+                        record["outstanding_fine"] = f"{outstanding:.2f}"
+                        record["payment_status"] = "Unpaid" if outstanding > 0 else "Paid"
+
+                # Include both active and historical borrowing records.
+                loans.append((
+                    record.get("book_id", ""),
+                    record.get("title", ""),
+                    record.get("borrower", ""),
+                    record.get("borrowed_at", ""),
+                    record.get("due_at", ""),
+                    record.get("returned_at", ""),
+                    record.get("overdue_days", 0),
+                    record.get("fine", "0.00"),
+                    record.get("cash_received", "0.00"),
+                    record.get("change", "0.00"),
+                    record.get("payment_status", ""),
+                    record.get("outstanding_fine", "0.00"),
+                    record.get("paid_at", "")
+                ))
             
             categories = {}
 
