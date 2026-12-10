@@ -29,7 +29,7 @@ STAFF_FILE = BASE_DIR / "library_staff.json"
 # ==================================================
 # Loan and fine settings
 # ==================================================
-LOAN_DAYS = 3  # New loans must be returned within 3 days.
+LOAN_DAYS = 14  # New loans must be returned within 14 days.
 DAILY_FINE = Decimal("0.50")
 
 # ==================================================
