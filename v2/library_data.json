@@ -1,21 +1,11 @@
 {
-  "next_book_number": 9,
+  "next_book_number": 12,
   "books": [
     {
       "id": "M01",
       "title": "Harry Potter",
-      "author": "Jack.C",
+      "author": "Jack.B",
       "category": "Story Book",
-      "status": "Borrowed",
-      "borrower": "huiqi",
-      "borrowed_at": "2026-12-08T00:18:39+08:00",
-      "due_at": "2026-12-11T00:18:39+08:00"
-    },
-    {
-      "id": "M02",
-      "title": "Worder",
-      "author": "Jonather",
-      "category": "Novel",
       "status": "Available",
       "borrower": "",
       "borrowed_at": "",
@@ -36,10 +26,10 @@
       "title": "ORV",
       "author": "singNsong",
       "category": "Novel",
-      "status": "Borrowed",
-      "borrower": "Lee",
-      "borrowed_at": "2026-11-08T23:35:11+08:00",
-      "due_at": "2026-11-11T23:35:11+08:00"
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
     },
     {
       "id": "M05",
@@ -56,10 +46,10 @@
       "title": "The Little Prince",
       "author": "Antoine de Saint-Exupéry",
       "category": "Children's Literature",
-      "status": "Available",
-      "borrower": "",
-      "borrowed_at": "",
-      "due_at": ""
+      "status": "Borrowed",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-10T17:36:24+08:00",
+      "due_at": "2026-12-13T17:36:24+08:00"
     },
     {
       "id": "M07",
@@ -80,6 +70,36 @@
       "borrower": "",
       "borrowed_at": "",
       "due_at": ""
+    },
+    {
+      "id": "M09",
+      "title": "Python Basic",
+      "author": "Jan",
+      "category": "Novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M10",
+      "title": "Harry Potter",
+      "author": "bb",
+      "category": "bb",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
+    },
+    {
+      "id": "M11",
+      "title": "The Old Man and the Sea",
+      "author": "Ernest Miller Hemingway",
+      "category": "Novel",
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
     }
   ],
   "loans": [
@@ -89,12 +109,12 @@
       "borrower": "huiqi",
       "borrowed_at": "2026-12-08T00:18:39+08:00",
       "due_at": "2026-12-11T00:18:39+08:00",
-      "returned_at": "",
+      "returned_at": "2026-12-10T17:40:11+08:00",
       "overdue_days": 0,
       "fine": "0.00",
       "cash_received": "0.00",
       "change": "0.00",
-      "payment_status": "Not Due",
+      "payment_status": "No Fine",
       "outstanding_fine": "0.00",
       "paid_at": ""
     },
@@ -164,14 +184,14 @@
       "borrower": "Lee",
       "borrowed_at": "2026-11-08T23:35:11+08:00",
       "due_at": "2026-11-11T23:35:11+08:00",
-      "returned_at": "",
-      "overdue_days": 0,
-      "fine": "0.00",
-      "cash_received": "0.00",
-      "change": "0.00",
-      "payment_status": "Not Due",
+      "returned_at": "2026-12-10T17:42:22+08:00",
+      "overdue_days": 29,
+      "fine": "14.50",
+      "cash_received": "15.00",
+      "change": "0.50",
+      "payment_status": "Paid",
       "outstanding_fine": "0.00",
-      "paid_at": ""
+      "paid_at": "2026-12-10T17:42:22+08:00"
     },
     {
       "book_id": "M03",
@@ -255,6 +275,36 @@
       "borrowed_at": "2026-12-09T19:00:10+08:00",
       "due_at": "2026-12-12T19:00:10+08:00",
       "returned_at": "2026-12-09T19:00:20+08:00",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "No Fine",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M06",
+      "title": "The Little Prince",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-10T17:36:24+08:00",
+      "due_at": "2026-12-13T17:36:24+08:00",
+      "returned_at": "",
+      "overdue_days": 0,
+      "fine": "0.00",
+      "cash_received": "0.00",
+      "change": "0.00",
+      "payment_status": "Not Due",
+      "outstanding_fine": "0.00",
+      "paid_at": ""
+    },
+    {
+      "book_id": "M03",
+      "title": "Melissa",
+      "borrower": "Lee",
+      "borrowed_at": "2026-12-10T17:38:57+08:00",
+      "due_at": "2026-12-13T17:38:57+08:00",
+      "returned_at": "2026-12-10T17:40:32+08:00",
       "overdue_days": 0,
       "fine": "0.00",
       "cash_received": "0.00",

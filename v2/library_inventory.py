@@ -1,6 +1,7 @@
 """ LibraryInventoryModule: user-interface and operations for this library module. 
     developed by: Bey Xuan En
 """
+
 from library_common import *
 
 class LibraryInventoryModule:
@@ -84,24 +85,28 @@ class LibraryInventoryModule:
         
                 details_frame = tk.LabelFrame(
                     self.content, text="SELECTED BOOK DETAILS (VIEW ONLY)",
-                    bg=WHITE, fg=NAVY, font=("Arial", 9, "bold"), padx=10, pady=7
+                    bg=WHITE, fg=NAVY, font=("Arial", 13, "bold"),
+                    padx=15, pady=12
                 )
-                details_frame.pack(side="bottom", fill="x", pady=(0, 4))
-        
+                details_frame.pack(side="bottom", fill="both", expand=True, pady=(0, 4))
+
+                # Allocate more vertical space for book details.
+                details_frame.rowconfigure(0, weight=1, minsize=150)
+
                 # Use three frames so book, borrowing and fine information align neatly.
                 self.detail_frames = []
                 for column in range(3):
-                    frame = tk.Frame(details_frame, bg=WHITE, padx=8, pady=3)
+                    frame = tk.Frame(details_frame, bg=WHITE, padx=8, pady=8)
                     frame.grid(row=0, column=column, sticky="nsew", padx=5)
                     details_frame.columnconfigure(column, weight=1, uniform="details")
                     self.detail_frames.append(frame)
         
                 # The Treeview shows the shared book records without editing them.
-                records = self.section("BOOK INVENTORY RECORDS", expand=True)
+                records = self.section("BOOK INVENTORY RECORDS", expand=False)
                 self.inventory_tree = self.table(
                     records, ("ID", "Title", "Author", "Category", "Status", "Borrower")
                 )
-                self.inventory_tree.configure(height=9)
+                self.inventory_tree.configure(height=5)
                 self.filter_inventory()
         
             # Clear and rebuild the three detail columns when a new book is selected.
@@ -119,15 +124,32 @@ class LibraryInventoryModule:
                         child.destroy()
         
                     tk.Label(frame, text=heading, bg=WHITE, fg=NAVY,
-                             font=("Arial", 9, "bold"), anchor="w").pack(
-                                 fill="x", pady=(0, 4))
+                             font=("Arial", 11, "bold"), anchor="w").pack(
+                                 fill="x", pady=(0, 8))
                     
-                    # Display label and value together, or only the value if no label exists.
+                    
+                    # Highlight overdue fine values in red.
                     for label, value in rows:
-                        text = f"{label}: {value}" if label else str(value)
-                        tk.Label(frame, text=text, bg=WHITE, fg=NAVY,
-                                 font=("Arial", 9), anchor="w", justify="left",
-                                 wraplength=230).pack(fill="x", anchor="w", pady=1)
+                        if heading == "FINE INFORMATION" and label in (
+                            "Overdue", "Total Fine", "Outstanding Fine", "Payment"
+                        ):
+                            row_frame = tk.Frame(frame, bg=WHITE)
+                            row_frame.pack(fill="x", anchor="w", pady=3)
+
+                            tk.Label(row_frame, text=f"{label}: ",
+                                    bg=WHITE, fg=NAVY,
+                                    font=("Arial", 11)).pack(side="left")
+
+                            tk.Label(row_frame, text=str(value),
+                                    bg=WHITE, fg="#DC2626",
+                                    font=("Arial", 11, "bold")).pack(side="left")
+
+                        else:
+                            text = f"{label}: {value}" if label else str(value)
+                            tk.Label(frame, text=text, bg=WHITE, fg=NAVY,
+                                    font=("Arial", 11), anchor="w", justify="left",
+                                    wraplength=230).pack(fill="x", anchor="w", pady=3)
+                    
         
             # STEP 1: Read and standardise the entered Book ID.
             # STEP 2: Find only that exact ID in the registered book list.

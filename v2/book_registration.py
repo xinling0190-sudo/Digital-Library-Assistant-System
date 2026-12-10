@@ -1,388 +1,291 @@
-"""Book Registration module integrated with the shared Digital Library application.
+"""Book Registration module for the Digital Library Assistant System.
 
-This module keeps the layout and operations from the supplied standalone program,
-but uses LibraryBase's shared JSON data so borrowing, returns, inventory and
-reporting all see the same book records.
+This module allows users to add, update, delete and view books.
+All book information is shared with other modules.
 
     developed by: Foo Hui Qi
 """
 
-# Import the shared functions, classes and settings from library_common.
+# Import shared tools and settings from library_common.
 from library_common import *
 
 
-# Create the Book Registration module.
 class BookRegistrationModule:
-    """Book registration interface and Add,Update,Delete,View All operations."""
+    """This class manages the Book Registration module."""
 
-    # Display the Book Registration page.
+    # ---------- CREATE ACTION BUTTON ----------
+    def create_action_button(self, parent, text, command):
+        """Create a button for user actions."""
+
+        return tk.Button(
+            parent, text=text, command=command,
+            font=("Arial", 9, "bold"), bg="#315B7D",
+            fg="#FFFFFF", activebackground="#234767",
+            activeforeground="#FFFFFF", relief="flat",
+            bd=0, padx=12, pady=8, cursor="hand2"
+        )
+
+    # ---------- SHOW BOOK REGISTRATION ----------
     def show_registration(self):
-        """Display the Book Registration form and the shared book records."""
+        """Show all four Book Registration pages."""
 
         # Create the page title and description.
-        self.new_page(
-            "BOOK REGISTRATION",
-            "Register and manage books in the library."
-        )
+        self.new_page("BOOK REGISTRATION", "Register and manage books in the library.")
 
-        # ---------- BOOK INFORMATION ----------
-        # Create an outside frame as the border of the form.
-        input_border = tk.Frame(
-            self.content, bg=BORDER, padx=1, pady=1
-        )
-        input_border.pack(fill="x", pady=(0, 8))
+        # Set the style of the notebook tabs.
+        style = ttk.Style()
+        style.configure("Library.TNotebook", background=BACKGROUND, borderwidth=0)
+        style.configure("Library.TNotebook.Tab", font=("Arial", 10, "bold"), padding=(22, 11), background=BLUE_LIGHT, foreground=NAVY)
+        style.map("Library.TNotebook.Tab", background=[("selected", NAVY)], foreground=[("selected", WHITE)])
 
-        # Create an inside frame to hold the book information.
-        input_frame = tk.Frame(
-            input_border, bg=WHITE, padx=18, pady=10
-        )
+        # Set the style of the book records table.
+        style.configure("Treeview", font=("Arial", 9), rowheight=30, background=WHITE, foreground=NAVY, fieldbackground=WHITE, borderwidth=1)
+        style.configure("Treeview.Heading", font=("Arial", 9, "bold"), background=NAVY, foreground=WHITE, padding=(8, 10), relief="flat")
+        style.map("Treeview", background=[("selected", BLUE)], foreground=[("selected", NAVY)])
+
+        # Create the tab menu.
+        self.registration_notebook = ttk.Notebook(self.content, style="Library.TNotebook")
+        self.registration_notebook.pack(fill="both", expand=True, padx=8, pady=5)
+
+        # Create four pages.
+        self.add_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
+        self.update_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
+        self.delete_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
+        self.view_page = tk.Frame(self.registration_notebook, bg=BACKGROUND)
+
+        # Add the four pages to the tab menu.
+        self.registration_notebook.add(self.add_page, text="  ADD  ")
+        self.registration_notebook.add(self.update_page, text="  UPDATE  ")
+        self.registration_notebook.add(self.delete_page, text="  DELETE  ")
+        self.registration_notebook.add(self.view_page, text="  VIEW ALL  ")
+
+        # Create the content of each page.
+        self.create_add_page()
+        self.create_update_page()
+        self.create_delete_page()
+        self.create_view_page()
+
+        # Show all saved book records.
+        self.refresh_all_tables()
+
+        # Show the next automatic Book ID.
+        self.book_id_var.set(f'M{self.data["next_book_number"]:02d}')
+
+    # ---------- PAGE HEADING ----------
+    def create_page_heading(self, parent, heading, description):
+        """Create a title and description for a page."""
+
+        heading_frame = tk.Frame(parent, bg=BACKGROUND)
+        heading_frame.pack(fill="x", padx=18, pady=(15, 10))
+
+        self.label(heading_frame, heading, 14, True).pack(anchor="w")
+        self.label(heading_frame, description, 9).pack(anchor="w", pady=(3, 0))
+
+    # ---------- BOOK INFORMATION FORM ----------
+    def create_book_form(self, parent):
+        """Create the form for entering book information."""
+
+        # Create the outside border of the form.
+        input_border = tk.Frame(parent, bg=BORDER, padx=1, pady=1)
+        input_border.pack(fill="x", padx=18, pady=(0, 10))
+
+        # Create the inside part of the form.
+        input_frame = tk.Frame(input_border, bg=WHITE, padx=20, pady=12)
         input_frame.pack(fill="x")
 
-        # Display the BOOK INFORMATION heading at the top of the form.
+        # Show the form title.
         self.label(input_frame, "BOOK INFORMATION", 11, True).grid(
-            row=0, column=0, columnspan=2, sticky="w", pady=(0, 7)
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8)
         )
 
-        # Create an empty dictionary to store all input boxes.
-        self.book_entries = {}
-
-        # Store the field names and their keys in a list.
+        # Store the field names and their keys.
         fields = [
             ("Book ID:", "id"),
             ("Book Title:", "title"),
             ("Author:", "author"),
-            ("Category:", "category"),
+            ("Category:", "category")
         ]
 
-        # Use a loop to go each field and create its input section
+        # Create an empty dictionary to store the input boxes.
+        entries = {}
+
+        # Create each input field.
         for row, (field_label, key) in enumerate(fields, start=1):
 
-            # Display the name of each field.
+            # Show the field name.
             self.label(input_frame, field_label, 9, True).grid(
-                row=row, column=0, sticky="w", pady=5
+                row=row, column=0, sticky="w", pady=6
             )
 
-            # Create an input box for the user to enter book information.
-            entry = tk.Entry(
-                input_frame,
-                font=("Arial", 10),
-                relief="solid",
-                bd=1
-            )
+            # Create an input box.
+            entry = tk.Entry(input_frame, font=("Arial", 10), relief="solid", bd=1)
+            entry.grid(row=row, column=1, sticky="ew", padx=(20, 5), pady=6, ipady=5)
 
-            # Set the position and spacing of the input box.
-            entry.grid(
-                row=row, column=1, sticky="ew",
-                padx=(15, 5), pady=5, ipady=5
-            )
-
-            # Check whether the current field is Book ID.
+            # Make the Book ID box read only.
             if key == "id":
+                entry.configure(state="readonly", readonlybackground=BLUE_LIGHT)
 
-                # Create a variable to store the automatic Book ID.
-                self.book_id_var = tk.StringVar()
+            # Store the input box in the dictionary.
+            entries[key] = entry
 
-                # Make Book ID read only so users cannot change it manually.
-                entry.configure(
-                    textvariable=self.book_id_var,
-                    state="readonly",
-                    readonlybackground=BLUE_LIGHT
-                )
-
-            # Store each input box in the dictionary.
-            self.book_entries[key] = entry
-
-        # Allow the second column to expand when the window is resized.
+        # Allow the input boxes to use the available space.
         input_frame.grid_columnconfigure(1, weight=1)
 
-        # ---------- STATUS MESSAGE ----------
-        # Create a border for the status message.
-        status_border = tk.Frame(self.content, bg=BORDER, padx=1, pady=1)
-        status_border.pack(fill="x", pady=(0, 7))
+        return entries
 
-        # Create a label to show messages to the user.
-        self.registration_status = tk.Label(
-            status_border,
-            text="Enter book information below.",
-            bg=BLUE_LIGHT,
-            fg=NAVY,
-            font=("Arial", 9),
-            anchor="w",
-            padx=12
+    # ---------- STATUS MESSAGE ----------
+    def create_status_message(self, parent, message):
+        """Create a box to show messages to users."""
+
+        status_border = tk.Frame(parent, bg=BORDER, padx=1, pady=1)
+        status_border.pack(fill="x", padx=18, pady=(0, 8))
+
+        # Create the message label.
+        status_label = tk.Label(
+            status_border, text=message, bg=BLUE_LIGHT,
+            fg=NAVY, font=("Arial", 9), anchor="w", padx=12
         )
+        status_label.pack(fill="x", ipady=6)
 
-        # Display the status message across the frame.
-        self.registration_status.pack(fill="x", ipady=6)
+        return status_label
 
-        # ---------- BUTTONS ----------
-        # Create a frame to place all buttons.
-        actions = tk.Frame(self.content, bg=BACKGROUND)
-        actions.pack(fill="x", pady=(0, 7))
+    # ---------- BOOK RECORDS TABLE ----------
+    def create_book_table(self, parent):
+        """Create a table to show book records."""
 
-        # Store each button name and its function in a list.
-        commands = [
-            ("Add", self.add_book),
-            ("Update", self.update_book),
-            ("Delete", self.delete_book),
-            ("View All", self.update_registration_table),
-            ("Clear", self.clear_registration),
-        ]
+        # Create the outside border of the table.
+        records_border = tk.Frame(parent, bg=BORDER, padx=1, pady=1)
+        records_border.pack(fill="both", expand=True, padx=18, pady=(3, 10))
 
-        # Use a loop to create all button.
-        for index, (text, command) in enumerate(commands):
-
-            # Create each button and connect it to its function.
-            self.button(actions, text, command).grid(
-                row=0,
-                column=index,
-                sticky="ew",
-                padx=5,
-                pady=3
-            )
-
-        # Give all button column equal space.
-        for column in range(len(commands)):
-            actions.grid_columnconfigure(column, weight=1)
-
-
-        # ---------- BOOK RECORDS TABLE ----------
-        # Create the outside border of the records table.
-        records_border = tk.Frame(self.content, bg=BORDER, padx=1, pady=1)
-        records_border.pack(fill="both", expand=True, pady=(0, 5))
-
-        # Create an inside frame to hold the table.
-        records_frame = tk.Frame(
-            records_border, bg=WHITE, padx=10, pady=8
-        )
+        # Create the inside frame of the table.
+        records_frame = tk.Frame(records_border, bg=WHITE, padx=8, pady=8)
         records_frame.pack(fill="both", expand=True)
 
-        # Display the BOOK RECORDS heading.
-        self.label(records_frame, "BOOK RECORDS", 11, True).pack(
-            anchor="w", pady=(0, 7)
-        )
-
-        # ---------- SEARCH BOOK ID ----------
-        # Create a frame to hold the Book ID search box and button.
-        search_frame = tk.Frame(records_frame, bg=WHITE)
-        search_frame.pack(fill="x", pady=(0, 8))
-
-        # Display a label to tell users to search by Book ID.
-        self.label(search_frame, "Search Book ID:", 9, True).pack(
-            side="left", padx=(0, 8)
-       )
-        
-        # Create a variable to store the Book ID search keyword.
-        self.search_id_var = tk.StringVar()
-
-        # Create an input box for entering Book ID.
-        self.search_id_entry = tk.Entry(
-            search_frame,
-            textvariable=self.search_id_var,
-            font=("Arial", 10),
-            relief="solid",
-            bd=1
-        )
-        self.search_id_entry.pack(
-            side="left", fill="x", expand=True, ipady=5, padx=(0, 8)
-        )
-
-        # Create a Search button and connect it to the search function.
-        self.button(
-            search_frame,
-            "Search",
-            self.search_book_id
-        ).pack(side="left")
-
-        # Create a table to display all book information.
-        self.reg_tree = self.table(
+        # Create the table with six columns.
+        tree = self.table(
             records_frame,
             ("ID", "Title", "Author", "Category", "Status", "Borrower"),
             widths=(75, 170, 120, 105, 85, 100)
         )
 
-        # Set the background colour for even-numbered rows.
-        self.reg_tree.tag_configure("evenrow", background=WHITE)
+        # Set two different colours for the table rows.
+        tree.tag_configure("evenrow", background=WHITE)
+        tree.tag_configure("oddrow", background="#EDF4FB")
 
-        # Set the background colour for odd-numbered rows.
-        self.reg_tree.tag_configure("oddrow", background="#EDF4FB")
+        return tree
 
-        # Allow users to select a book from the table.
-        self.reg_tree.bind(
-            "<<TreeviewSelect>>", self.select_registration
+    # ---------- SEARCH BAR ----------
+    def create_search_bar(self, parent, search_command):
+        """Create a search bar to find a book by ID."""
+
+        search_frame = tk.Frame(parent, bg=WHITE, padx=15, pady=10)
+        search_frame.pack(fill="x", padx=18, pady=(0, 8))
+
+        # Show the search label.
+        self.label(search_frame, "Search Book ID:", 9, True).pack(side="left", padx=(0, 10))
+
+        # Create a variable to store the search text.
+        search_var = tk.StringVar()
+
+        # Create the search input box.
+        search_entry = tk.Entry(search_frame, textvariable=search_var, font=("Arial", 10), relief="solid", bd=1)
+        search_entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 10))
+
+        # Create the Search button.
+        self.create_action_button(search_frame, "Search", search_command).pack(side="left")
+
+        # Allow users to press Enter to search.
+        search_entry.bind("<Return>", lambda event: search_command())
+
+        return search_var
+
+    # ==================================================
+    # ADD PAGE
+    # ==================================================
+
+    def create_add_page(self):
+        """Create the Add Book page."""
+
+        self.create_page_heading(self.add_page, "ADD NEW BOOK", "Enter the book information to register a new book.")
+
+        # Create the book information form.
+        self.book_entries = self.create_book_form(self.add_page)
+
+        # Create a variable for the automatic Book ID.
+        self.book_id_var = tk.StringVar()
+        self.book_entries["id"].configure(textvariable=self.book_id_var)
+
+        # Show a message to guide users.
+        self.registration_status = self.create_status_message(self.add_page, "Enter book information above.")
+
+        # Create the area for action buttons.
+        actions = tk.Frame(self.add_page, bg=BACKGROUND)
+        actions.pack(fill="x", padx=18, pady=(0, 10))
+
+        # Create the Add Book button.
+        self.create_action_button(actions, "Add Book", self.add_book).pack(
+            side="left", expand=True, fill="x", padx=(0, 6)
         )
 
-        # Display all existing book records when the page opens.
-        self.update_registration_table()
-
-        # Display the next automatic Book ID.
-        self.book_id_var.set(
-            f'M{self.data["next_book_number"]:02d}'
+        # Create the Clear button.
+        self.create_action_button(actions, "Clear", self.clear_registration).pack(
+            side="left", expand=True, fill="x", padx=(6, 0)
         )
-
-    # ---------- UPDATE REGISTRATION TABLE ----------
-    # Refresh the table and display the latest book records.
-    def update_registration_table(self, rows=None):
-        """Refresh the table using all shared book records or supplied search rows."""
-
-        # Get all  records, or use the given rows
-        books = self.data["books"] if rows is None else rows
-
-        # Remove all old records from the table.
-        for item in self.reg_tree.get_children():
-            self.reg_tree.delete(item)
-
-        # Get the book information and display each record.
-        for index, row in enumerate(self.book_rows(books)):
-
-            # Use different colours for even and odd rows.
-            tag = "evenrow" if index % 2 == 0 else "oddrow"
-
-            # Insert the book information into the table.
-            self.reg_tree.insert(
-                "", "end", values=row, tags=(tag,)
-            )
-
-        # Show this message when all book records are displayed.
-        if rows is None:
-            self.registration_status.config(
-                text="All book records displayed."
-            )
-
-        # Check whether no book is currently selected.
-        if not self.reg_tree.selection():
-
-            # Display the next available automatic Book ID.
-            self.book_id_var.set(
-                f'M{self.data["next_book_number"]:02d}'
-            )
-
-        # Update the table display immediately.
-        self.reg_tree.update_idletasks()
 
     # ---------- CLEAR REGISTRATION ----------
-    # Clear all book information from the input fields.
     def clear_registration(self):
-        """Clear the text fields and reset the automatic Book ID."""
+        """Clear all input boxes on the Add Book page."""
 
-        # Clear the title, author and category input field.
+        # Clear the title, author and category.
         for key in ("title", "author", "category"):
             self.book_entries[key].delete(0, tk.END)
 
-        # Remove the current selection from the table.
-        self.reg_tree.selection_remove(self.reg_tree.selection())
+        # Show the next Book ID again.
+        self.book_id_var.set(f'M{self.data["next_book_number"]:02d}')
 
-        # Reset Book ID to the next number.
-        self.book_id_var.set(
-            f'M{self.data["next_book_number"]:02d}'
-        )
-
-        # Show a message to inform the user that the fields are cleared.
-        self.registration_status.config(
-            text="Input fields cleared."
-        )
-
-    # ---------- SELECT REGISTRATION ----------
-    # Display the selected book information in the input field.
-    def select_registration(self, event=None):
-        """Copy the selected table row into the form fields."""
-
-        # Get the selected row from the table.
-        selected = self.reg_tree.selection()
-
-        # Stop the function if no row is selected.
-        if not selected:
-            return
-
-        # Get all values from the selected row.
-        values = self.reg_tree.item(selected[0], "values")
-
-        # Display the selected book ID.
-        self.book_id_var.set(values[0])
-
-        # Copy the title, author and category into the input boxes.
-        for key, value in zip(
-            ("title", "author", "category"), values[1:4]
-        ):
-
-            # Get the input box for the current field.
-            entry = self.book_entries[key]
-
-            # Remove the old information.
-            entry.delete(0, tk.END)
-
-            # Insert the selected book information.
-            entry.insert(0, value)
-
-        # Display the selected book ID in the status message.
-        self.registration_status.config(
-            text=f"Book {values[0]} selected."
-        )
+        # Show a clear message.
+        self.registration_status.config(text="Input fields cleared.")
 
     # ---------- GET REGISTRATION DETAILS ----------
-    # Get and check the information entered by the user.
-    def get_registration_details(self):
-        """Validate and return the entered title, author and category."""
+    def get_registration_details(self, entries=None):
+        """Get and check the book information entered by users."""
 
-        # Get the input values and remove unnecessary spaces.
-        values = {
-            key: self.book_entries[key].get().strip()
-            for key in ("title", "author", "category")
-        }
+        if entries is None:
+            entries = self.book_entries
+
+        # Get the values and remove extra spaces.
+        values = {key: entries[key].get().strip() for key in ("title", "author", "category")}
+
+        # Make the first letter of Category a capital letter.
+        if values["category"]:
+            values["category"] = values["category"][0].upper() + values["category"][1:]
 
         # Check whether any required field is empty.
         if not all(values.values()):
-
-            # Display an error message on the page.
-            self.registration_status.config(
-                text="Please fill in all fields."
-            )
-
-            # Show a warning message box.
-            messagebox.showwarning(
-                "Missing Details",
-                "Please enter Book Title, Author and Category."
-            )
-
-            # Stop the function because some information is missing.
+            messagebox.showwarning("Missing Details", "Please enter Book Title, Author and Category.")
             return None
 
-        # Check whether the user entered the | character.
+        # Do not allow the | character in the book information.
         if any("|" in value for value in values.values()):
-
-            # Display an error message on the page.
-            self.registration_status.config(
-                text="Please do not enter the | character."
-            )
-
-            # Show a warning message box.
-            messagebox.showwarning(
-                "Invalid Character",
-                "The | character is not allowed in book details."
-            )
-
-            # Stop the function because the character is not allowed.
+            messagebox.showwarning("Invalid Character", "The | character is not allowed in book details.")
             return None
 
-        # Return the valid book information.
         return values
 
-  
-    # ------------- ADD BOOK --------------
-    # Add a new book to the library.
+    # ---------- ADD BOOK ----------
     def add_book(self):
-        """Add a new book to the shared JSON data."""
+        """Add a new book to the library."""
 
-        # Get and validate the book information.
-        values = self.get_registration_details()
+        # Get and check the book information.
+        values = self.get_registration_details(self.book_entries)
 
-        # Stop if the information is invalid.
         if values is None:
             return
 
-        # Generate automatic Book ID, for example M01.
+        # Create an automatic Book ID.
         book_id = f'M{self.data["next_book_number"]:02d}'
 
-        # Create a dictionary to store the new book information.
+        # Store the new book information in a dictionary.
         new_book = {
             "id": book_id,
             **values,
@@ -392,227 +295,394 @@ class BookRegistrationModule:
             "due_at": ""
         }
 
-        # Add the new book to the shared book list.
+        # Add the new book to the book list.
         self.data["books"].append(new_book)
 
-        # Increase the book number for the next new book.
+        # Increase the Book ID number by one.
         self.data["next_book_number"] += 1
 
-        # Save the updated book information into the JSON file.
+        # Save the new book information.
         if not self.save_data():
-
-            # Remove the new book if saving fails.
             self.data["books"].pop()
-
-            # Restore the previous book number.
             self.data["next_book_number"] -= 1
             return
 
         # Clear the input boxes after adding the book.
-        self.clear_registration()
+        for key in ("title", "author", "category"):
+            self.book_entries[key].delete(0, tk.END)
 
-        # Refresh the table to show the newly added book.
-        self.update_registration_table()
+        # Update all book records tables.
+        self.refresh_all_tables()
 
-        # Update the table display immediately.
-        self.reg_tree.update_idletasks()
+        # Show the next automatic Book ID.
+        self.book_id_var.set(f'M{self.data["next_book_number"]:02d}')
 
-        # Display the next automatic Book ID.
-        self.book_id_var.set(
-            f'M{self.data["next_book_number"]:02d}'
-        )
+        # Show a success message.
+        self.registration_status.config(text=f"Book {book_id} registered successfully!")
+        messagebox.showinfo("Book Registered", f"Book {book_id} has been registered successfully.")
 
-        # Display a success message on the page.
-        self.registration_status.config(
-            text=f"Book {book_id} registered successfully!"
-        )
+    # ==================================================
+    # UPDATE PAGE
+    # ==================================================
 
-        # Show a success message box.
-        messagebox.showinfo(
-            "Book Registered",
-            f"Book {book_id} has been registered successfully."
-        )
+    def create_update_page(self):
+        """Create the Update Book page."""
 
-    # ---------- SELECTED REGISTRATION BOOK ----------
-    # Find the book selected by the user.
-    def selected_registration_book(self):
-        """Return the selected book record, or show a selection warning."""
+        self.create_page_heading(self.update_page, "UPDATE BOOK", "Search for a book and update its information.")
 
-        # Get the selected row from the table.
-        selected = self.reg_tree.selection()
+        # Create the book information form.
+        self.update_entries = self.create_book_form(self.update_page)
 
-        # Check whether the user has selected a book.
+        # Create the Update button area.
+        update_actions = tk.Frame(self.update_page, bg=BACKGROUND)
+        update_actions.pack(fill="x", padx=18, pady=(0, 5))
+
+        # Create the Update Book button.
+        self.create_action_button(update_actions, "Update Book", self.update_book).pack(fill="x")
+
+        # Show an instruction message.
+        self.update_status = self.create_status_message(self.update_page, "Search or select a book record below.")
+
+        # Show the table title.
+        self.label(self.update_page, "BOOK RECORDS", 11, True).pack(anchor="w", padx=20, pady=(5, 5))
+
+        # Create the Book ID search bar.
+        self.update_search_var = self.create_search_bar(self.update_page, self.search_update_book)
+
+        # Create the Update table.
+        self.update_tree = self.create_book_table(self.update_page)
+
+        # Allow users to select a book from the table.
+        self.update_tree.bind("<<TreeviewSelect>>", self.select_update_registration)
+
+    # ---------- SEARCH UPDATE BOOK ----------
+    def search_update_book(self):
+        """Find a book by its ID on the Update page."""
+
+        book_id = self.update_search_var.get().strip().upper()
+
+        # Show all books if the search box is empty.
+        if not book_id:
+            self.refresh_table(self.update_tree)
+            self.clear_update_form()
+            self.update_status.config(text="All book records displayed.")
+            return
+
+        # Find the book with the matching ID.
+        matches = [book for book in self.data["books"] if book["id"].upper() == book_id]
+
+        # Show the search results in the table.
+        self.refresh_table(self.update_tree, matches)
+
+        # Clear the old information in the form.
+        self.clear_update_form()
+
+        # Show the search result message.
+        if matches:
+            self.update_status.config(text=f"Book {book_id} found. Select the record below.")
+        else:
+            self.update_status.config(text="No matching book record found.")
+
+    # ---------- SELECT UPDATE REGISTRATION ----------
+    def select_update_registration(self, event=None):
+        """Show the selected book information in the Update form."""
+
+        selected = self.update_tree.selection()
+
         if not selected:
+            return
 
-            # Show a warning if no book is selected.
-            messagebox.showwarning(
-                "Select Book",
-                "Please select a book from the table first."
-            )
+        # Get the information from the selected table row.
+        values = self.update_tree.item(selected[0], "values")
 
-            # Stop the function.
-            return None
+        # Show the selected Book ID.
+        id_entry = self.update_entries["id"]
+        id_entry.configure(state="normal")
+        id_entry.delete(0, tk.END)
+        id_entry.insert(0, values[0])
+        id_entry.configure(state="readonly")
 
-        # Get the Book ID from the selected row.
-        book_id = self.reg_tree.item(selected[0], "values")[0]
+        # Show the selected title, author and category.
+        for key, value in zip(("title", "author", "category"), values[1:4]):
+            entry = self.update_entries[key]
+            entry.delete(0, tk.END)
+            entry.insert(0, value)
 
-        # Find the complete book information using its ID.
-        book = self.book_by_id(book_id)
+        # Tell users that the book is selected.
+        self.update_status.config(text=f"Book {values[0]} selected. You can now edit its information.")
 
-        # Check whether the book exists.
-        if book is None:
+    # ---------- CLEAR UPDATE FORM ----------
+    def clear_update_form(self):
+        """Clear all input boxes on the Update page."""
 
-            # Show an error if the book cannot be found.
-            messagebox.showerror(
-                "Book Not Found",
-                "The selected book could not be found."
-            )
+        # Clear every input box.
+        for entry in self.update_entries.values():
+            entry.configure(state="normal")
+            entry.delete(0, tk.END)
 
-            # Stop the function.
-            return None
-
-        # Return the selected book information.
-        return book
+        # Make the Book ID box read only again.
+        self.update_entries["id"].configure(state="readonly")
 
     # ---------- UPDATE BOOK ----------
-    # Update the information of an existing book.
     def update_book(self):
-        """Update the selected book while keeping its permanent ID unchanged."""
+        """Save changes to the selected book."""
 
-        # Get the selected book.
-        book = self.selected_registration_book()
+        # Get the selected book from the table.
+        book = self.selected_registration_book(self.update_tree)
 
-        # Stop if no valid book is selected.
         if book is None:
             return
 
-        # Get and validate the new book information.
-        values = self.get_registration_details()
+        # Get and check the new book information.
+        values = self.get_registration_details(self.update_entries)
 
-        # Stop if the information is invalid.
         if values is None:
             return
 
-        # Store the old information in case saving fails.
-        old_values = {
-            key: book[key] for key in ("title", "author", "category")
-        }
+        # Ask users to confirm before updating.
+        if not messagebox.askyesno("Confirm Update", f'Are you sure you want to update Book {book["id"]}?'):
+            return
 
-        # Replace the old information with the new information.
+        # Keep the old information in case saving fails.
+        old_values = {key: book[key] for key in ("title", "author", "category")}
+
+        # Change the book information.
         book.update(values)
 
         # Save the updated information.
         if not self.save_data():
-
-            # Restore the old information if saving fails.
             book.update(old_values)
             return
 
-        # Refresh the table to show the updated information.
-        self.update_registration_table()
+        # Refresh all book records tables.
+        self.refresh_all_tables()
 
-        # Display a success message on the page.
-        self.registration_status.config(
-            text=f'Book {book["id"]} updated successfully!'
-        )
+        # Clear the form and search box.
+        self.clear_update_form()
+        self.update_search_var.set("")
 
-        # Show a success message box.
-        messagebox.showinfo(
-            "Book Updated",
-            f'Book {book["id"]} has been updated successfully.'
-        )
+        # Show a success message.
+        self.update_status.config(text=f'Book {book["id"]} updated successfully!')
+        messagebox.showinfo("Book Updated", f'Book {book["id"]} has been updated successfully.')
+
+    # ==================================================
+    # DELETE PAGE
+    # ==================================================
+
+    def create_delete_page(self):
+        """Create the Delete Book page."""
+
+        self.create_page_heading(self.delete_page, "DELETE BOOK", "Search for a book and remove it from the library.")
+
+        # Create the book information form.
+        self.delete_entries = self.create_book_form(self.delete_page)
+
+        # Create the Delete button area.
+        delete_actions = tk.Frame(self.delete_page, bg=BACKGROUND)
+        delete_actions.pack(fill="x", padx=18, pady=(0, 5))
+
+        # Create the Delete Book button.
+        self.create_action_button(delete_actions, "Delete Book", self.delete_book).pack(fill="x")
+
+        # Show an instruction message.
+        self.delete_status = self.create_status_message(self.delete_page, "Search or select a book record below.")
+
+        # Show the table title.
+        self.label(self.delete_page, "BOOK RECORDS", 11, True).pack(anchor="w", padx=20, pady=(5, 5))
+
+        # Create the Book ID search bar.
+        self.delete_search_var = self.create_search_bar(self.delete_page, self.search_delete_book)
+
+        # Create the Delete table.
+        self.delete_tree = self.create_book_table(self.delete_page)
+
+        # Allow users to select a book from the table.
+        self.delete_tree.bind("<<TreeviewSelect>>", self.select_delete_registration)
+
+    # ---------- SEARCH DELETE BOOK ----------
+    def search_delete_book(self):
+        """Find a book by its ID on the Delete page."""
+
+        book_id = self.delete_search_var.get().strip().upper()
+
+        # Show all books if the search box is empty.
+        if not book_id:
+            self.refresh_table(self.delete_tree)
+            self.clear_delete_form()
+            self.delete_status.config(text="All book records displayed.")
+            return
+
+        # Find the book with the matching ID.
+        matches = [book for book in self.data["books"] if book["id"].upper() == book_id]
+
+        # Show the search results in the table.
+        self.refresh_table(self.delete_tree, matches)
+
+        # Clear the old information in the form.
+        self.clear_delete_form()
+
+        # Show the search result message.
+        if matches:
+            self.delete_status.config(text=f"Book {book_id} found. Select the record below.")
+        else:
+            self.delete_status.config(text="No matching book record found.")
+
+    # ---------- SELECT DELETE REGISTRATION ----------
+    def select_delete_registration(self, event=None):
+        """Show the selected book information in the Delete form."""
+
+        selected = self.delete_tree.selection()
+
+        if not selected:
+            return
+
+        # Get the information from the selected table row.
+        values = self.delete_tree.item(selected[0], "values")
+
+        # Show the selected Book ID.
+        id_entry = self.delete_entries["id"]
+        id_entry.configure(state="normal")
+        id_entry.delete(0, tk.END)
+        id_entry.insert(0, values[0])
+        id_entry.configure(state="readonly")
+
+        # Show the selected title, author and category.
+        for key, value in zip(("title", "author", "category"), values[1:4]):
+            entry = self.delete_entries[key]
+            entry.delete(0, tk.END)
+            entry.insert(0, value)
+
+        # Tell users that the book is selected.
+        self.delete_status.config(text=f"Book {values[0]} selected. You can now delete this book.")
+
+    # ---------- CLEAR DELETE FORM ----------
+    def clear_delete_form(self):
+        """Clear all input boxes on the Delete page."""
+
+        # Clear every input box.
+        for entry in self.delete_entries.values():
+            entry.configure(state="normal")
+            entry.delete(0, tk.END)
+
+        # Make the Book ID box read only again.
+        self.delete_entries["id"].configure(state="readonly")
 
     # ---------- DELETE BOOK ----------
-    # Delete an existing book from the library.
     def delete_book(self):
-        """Delete a selected available book from the shared library data."""
+        """Remove the selected book from the library."""
 
-        # Get the selected book.
-        book = self.selected_registration_book()
+        # Get the selected book from the table.
+        book = self.selected_registration_book(self.delete_tree)
 
-        # Stop if no valid book is selected.
         if book is None:
             return
 
-        # Check whether the book is currently borrowed.
+        # Do not allow users to delete a borrowed book.
         if book["status"] == "Borrowed":
-
-            # Show a warning because borrowed books cannot be deleted.
-            messagebox.showwarning(
-                "Book Borrowed",
-                "A borrowed book cannot be deleted. Please return it first."
-            )
-
-            # Stop the function.
+            messagebox.showwarning("Book Borrowed", "A borrowed book cannot be deleted. Please return it first.")
             return
 
-        # Ask the user to confirm before deleting the book.
-        if not messagebox.askyesno(
-            "Confirm Delete",
-            f'Are you sure you want to delete Book {book["id"]}?'
-        ):
-
-            # Stop if the user chooses No.
+        # Ask users to confirm before deleting.
+        if not messagebox.askyesno("Confirm Delete", f'Are you sure you want to delete Book {book["id"]}?'):
             return
 
-        # Find the position of the book in the book list.
+        # Find the position of the book in the list.
         index = self.data["books"].index(book)
 
-        # Remove the selected book from the book list.
+        # Remove the book from the list.
         self.data["books"].pop(index)
 
         # Save the updated book list.
         if not self.save_data():
-
-            # Restore the deleted book if saving fails.
             self.data["books"].insert(index, book)
             return
 
-        # Store the deleted Book ID.
+        # Keep the deleted Book ID for the message.
         deleted_id = book["id"]
 
-        # Clear the input fields.
-        self.clear_registration()
+        # Refresh all book records tables.
+        self.refresh_all_tables()
 
-        # Refresh the table after deleting the book.
-        self.update_registration_table()
+        # Clear the form and search box.
+        self.clear_delete_form()
+        self.delete_search_var.set("")
 
-        # Display a success message on the page.
-        self.registration_status.config(
-            text=f"Book {deleted_id} deleted successfully!"
-        )
+        # Show a success message.
+        self.delete_status.config(text=f"Book {deleted_id} deleted successfully!")
+        messagebox.showinfo("Book Deleted", f"Book {deleted_id} has been deleted successfully.")
 
-    # ---------- SEARCH BOOK ID ----------
-    # Search for a book using its Book ID.
-    def search_book_id(self):
-        """Search and display a book using its Book ID."""
+    # ==================================================
+    # VIEW ALL PAGE
+    # ==================================================
 
-        # Get the Book ID entered by the user.
-        book_id = self.search_id_var.get().strip().upper()
+    def create_view_page(self):
+        """Create the View All page."""
 
-        # Check whether the search box is empty.
-        if not book_id:
-            self.update_registration_table()
-            self.registration_status.config(
-                text="Please enter a Book ID to search."
-            )
-            return
+        self.create_page_heading(self.view_page, "BOOK RECORDS", "View all registered books in the library.")
 
-        # Find the book with the matching Book ID.
-        matches = [
-            book for book in self.data["books"]
-            if book["id"].upper() == book_id
-        ]
+        # Create the table to show all book records.
+        self.reg_tree = self.create_book_table(self.view_page)
 
-        # Display the matching book record.
-        self.update_registration_table(matches)
+        # Show a message below the table.
+        self.view_status = self.create_status_message(self.view_page, "All book records are displayed above.")
 
-        # Display the search result message.
-        if matches:
-            self.registration_status.config(
-                text=f"Book {book_id} found."
-            )
-        else:
-            self.registration_status.config(
-                text=f"Book {book_id} not found."
-            )
+    # ==================================================
+    # COMMON FUNCTIONS
+    # ==================================================
+
+    # ---------- SELECTED REGISTRATION BOOK ----------
+    def selected_registration_book(self, tree):
+        """Get the book selected by the user."""
+
+        selected = tree.selection()
+
+        # Check whether the user selected a book.
+        if not selected:
+            messagebox.showwarning("Select Book", "Please select a book from the table first.")
+            return None
+
+        # Get the Book ID from the selected row.
+        book_id = tree.item(selected[0], "values")[0]
+
+        # Find the book using its ID.
+        book = self.book_by_id(book_id)
+
+        # Check whether the book exists.
+        if book is None:
+            messagebox.showerror("Book Not Found", "The selected book could not be found.")
+            return None
+
+        return book
+
+    # ---------- REFRESH TABLE ----------
+    def refresh_table(self, tree, books=None):
+        """Update the table with the latest book information."""
+
+        # Show all books if no book list is given.
+        if books is None:
+            books = self.data["books"]
+
+        # Remove all old rows from the table.
+        for item in tree.get_children():
+            tree.delete(item)
+
+        # Get the information for each book.
+        for index, row in enumerate(self.book_rows(books)):
+
+            # Choose a colour for each row.
+            tag = "evenrow" if index % 2 == 0 else "oddrow"
+
+            # Add the book information to the table.
+            tree.insert("", "end", values=row, tags=(tag,))
+
+        # Update the table display.
+        tree.update_idletasks()
+
+    # ---------- REFRESH ALL TABLES ----------
+    def refresh_all_tables(self):
+        """Update all three book records tables."""
+
+        # Refresh the Update, Delete and View All tables.
+        self.refresh_table(self.update_tree)
+        self.refresh_table(self.delete_tree)
+        self.refresh_table(self.reg_tree)
