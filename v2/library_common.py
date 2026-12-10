@@ -925,6 +925,8 @@ class LibraryBase:
         def new_page(self, title, subtitle):
             """Create a modern page header."""
 
+            self.root.unbind_all("<MouseWheel>")
+
             for child in self.content.winfo_children():
                 child.destroy()
 
