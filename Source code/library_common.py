@@ -994,7 +994,7 @@ class LibraryBase:
 
             return body
 
-        def table(self, parent, headers, widths=None):
+        def table(self, parent, headers, widths=None, horizontal_scroll=False):
             """Create a modern table with scrollbar."""
 
             holder = tk.Frame(parent, bg=WHITE)
@@ -1042,20 +1042,21 @@ class LibraryBase:
                 style="Vertical.TScrollbar"
             )
 
-            tree.configure(
-                yscrollcommand=scroll.set
-            )
+            tree.configure(yscrollcommand=scroll.set)
 
-            tree.pack(
-                side="left",
-                fill="both",
-                expand=True
-            )
-
-            scroll.pack(
-                side="right",
-                fill="y"
-            )
+            if horizontal_scroll:
+                horizontal = ttk.Scrollbar(
+                    holder, orient="horizontal", command=tree.xview
+                )
+                tree.configure(xscrollcommand=horizontal.set)
+                holder.grid_rowconfigure(0, weight=1)
+                holder.grid_columnconfigure(0, weight=1)
+                tree.grid(row=0, column=0, sticky="nsew")
+                scroll.grid(row=0, column=1, sticky="ns")
+                horizontal.grid(row=1, column=0, sticky="ew")
+            else:
+                tree.pack(side="left", fill="both", expand=True)
+                scroll.pack(side="right", fill="y")
 
             return tree
 

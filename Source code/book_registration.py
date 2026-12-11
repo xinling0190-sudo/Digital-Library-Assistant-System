@@ -72,31 +72,37 @@ class BookRegistrationModule:
         self.book_id_var.set(f'M{self.data["next_book_number"]:02d}')
 
     # ---------- PAGE HEADING ----------
-    def create_page_heading(self, parent, heading, description):
+    def create_page_heading(self, parent, heading, description, compact=False):
         """Create a title and description for a page."""
 
         heading_frame = tk.Frame(parent, bg=WHITE)
-        heading_frame.pack(fill="x", padx=18, pady=(15, 10))
+        heading_frame.pack(
+            fill="x", padx=18, pady=(7, 4) if compact else (15, 10)
+        )
 
         self.label(heading_frame, heading, 14, True).pack(anchor="w")
         self.label(heading_frame, description, 9).pack(anchor="w", pady=(3, 0))
 
     # ---------- BOOK INFORMATION FORM ----------
-    def create_book_form(self, parent):
+    def create_book_form(self, parent, compact=False):
         """Create the form for entering book information."""
 
         # Create the outside border of the form.
         input_border = tk.Frame(parent, bg=BORDER, padx=1, pady=1)
-        input_border.pack(fill="x", padx=18, pady=(0, 10))
+        input_border.pack(
+            fill="x", padx=18, pady=(0, 6 if compact else 10)
+        )
 
         # Create the inside part of the form.
-        input_frame = tk.Frame(input_border, bg=WHITE, padx=20, pady=12)
+        input_frame = tk.Frame(
+            input_border, bg=WHITE, padx=20, pady=6 if compact else 12
+        )
         input_frame.pack(fill="x")
 
-        # Show the form title.
-        self.label(input_frame, "BOOK INFORMATION", 11, True).grid(
-            row=0, column=0, columnspan=2, sticky="w", pady=(0, 8)
-        )
+        if not compact:
+            self.label(input_frame, "BOOK INFORMATION", 11, True).grid(
+                row=0, column=0, columnspan=2, sticky="w", pady=(0, 8)
+            )
 
         # Store the field names and their keys.
         fields = [
@@ -110,16 +116,24 @@ class BookRegistrationModule:
         entries = {}
 
         # Create each input field.
-        for row, (field_label, key) in enumerate(fields, start=1):
+        for index, (field_label, key) in enumerate(fields):
+            row = index // 2 if compact else index + 1
+            label_column = (index % 2) * 2 if compact else 0
+            entry_column = label_column + 1
 
             # Show the field name.
             self.label(input_frame, field_label, 9, True).grid(
-                row=row, column=0, sticky="w", pady=6
+                row=row, column=label_column, sticky="w",
+                pady=3 if compact else 6
             )
 
             # Create an input box.
             entry = tk.Entry(input_frame, font=("Arial", 10), relief="solid", bd=1)
-            entry.grid(row=row, column=1, sticky="ew", padx=(20, 5), pady=6, ipady=5)
+            entry.grid(
+                row=row, column=entry_column, sticky="ew",
+                padx=(6 if compact else 20, 5),
+                pady=3 if compact else 6, ipady=3 if compact else 5
+            )
 
             # Make the Book ID box read only.
             if key == "id":
@@ -130,6 +144,8 @@ class BookRegistrationModule:
 
         # Allow the input boxes to use the available space.
         input_frame.grid_columnconfigure(1, weight=1)
+        if compact:
+            input_frame.grid_columnconfigure(3, weight=1)
 
         return entries
 
@@ -149,8 +165,25 @@ class BookRegistrationModule:
 
         return status_label
 
+    def create_status_action_row(self, parent, message, button_text, command):
+        """Show the current status beside the page's main action button."""
+        row = tk.Frame(parent, bg=WHITE)
+        row.pack(fill="x", padx=18, pady=(0, 5))
+
+        status_border = tk.Frame(row, bg=BORDER, padx=1, pady=1)
+        status_border.pack(side="left", fill="x", expand=True, padx=(0, 10))
+
+        status_label = tk.Label(
+            status_border, text=message, bg=BLUE_LIGHT,
+            fg=NAVY, font=("Arial", 9), anchor="w", padx=12
+        )
+        status_label.pack(fill="x", ipady=4)
+
+        self.create_action_button(row, button_text, command).pack(side="right")
+        return status_label
+
     # ---------- BOOK RECORDS TABLE ----------
-    def create_book_table(self, parent):
+    def create_book_table(self, parent, horizontal_scroll=False):
         """Create a table to show book records."""
 
         # Create the outside border of the table.
@@ -165,8 +198,12 @@ class BookRegistrationModule:
         tree = self.table(
             records_frame,
             ("ID", "Title", "Author", "Category", "Status", "Borrower"),
-            widths=(75, 170, 120, 105, 85, 100)
+            widths=(70, 110, 80, 85, 70, 95) if horizontal_scroll
+            else (75, 170, 120, 105, 85, 100),
+            horizontal_scroll=horizontal_scroll
         )
+        if horizontal_scroll:
+            tree.configure(height=4)
 
         # Set two different colours for the table rows.
         tree.tag_configure("evenrow", background=WHITE)
@@ -175,11 +212,20 @@ class BookRegistrationModule:
         return tree
 
     # ---------- SEARCH BAR ----------
-    def create_search_bar(self, parent, search_command):
+    def create_search_bar(self, parent, search_command, heading=None, compact=False):
         """Create a search bar to find a book by ID."""
 
-        search_frame = tk.Frame(parent, bg=WHITE, padx=15, pady=10)
-        search_frame.pack(fill="x", padx=18, pady=(0, 8))
+        search_frame = tk.Frame(
+            parent, bg=WHITE, padx=15, pady=4 if compact else 10
+        )
+        search_frame.pack(
+            fill="x", padx=18, pady=(0, 4 if compact else 8)
+        )
+
+        if heading:
+            self.label(search_frame, heading, 11, True).pack(
+                side="left", padx=(0, 18)
+            )
 
         # Show the search label.
         self.label(search_frame, "Search Book ID:", 9, True).pack(side="left", padx=(0, 10))
@@ -189,7 +235,10 @@ class BookRegistrationModule:
 
         # Create the search input box.
         search_entry = tk.Entry(search_frame, textvariable=search_var, font=("Arial", 10), relief="solid", bd=1)
-        search_entry.pack(side="left", fill="x", expand=True, ipady=6, padx=(0, 10))
+        search_entry.pack(
+            side="left", fill="x", expand=True,
+            ipady=3 if compact else 6, padx=(0, 10)
+        )
 
         # Create the Search button.
         self.create_action_button(search_frame, "Search", search_command).pack(side="left")
@@ -328,29 +377,28 @@ class BookRegistrationModule:
     def create_update_page(self):
         """Create the Update Book page."""
 
-        self.create_page_heading(self.update_page, "UPDATE BOOK", "Search for a book and update its information.")
+        self.create_page_heading(
+            self.update_page, "UPDATE BOOK",
+            "Search for a book and update its information.", compact=True
+        )
 
         # Create the book information form.
-        self.update_entries = self.create_book_form(self.update_page)
+        self.update_entries = self.create_book_form(self.update_page, compact=True)
 
-        # Create the Update button area.
-        update_actions = tk.Frame(self.update_page, bg=WHITE)
-        update_actions.pack(fill="x", padx=18, pady=(0, 5))
+        # Show the current status beside the Update Book button.
+        self.update_status = self.create_status_action_row(
+            self.update_page, "Search or select a book record below.",
+            "Update Book", self.update_book
+        )
 
-        # Create the Update Book button.
-        self.create_action_button(update_actions, "Update Book", self.update_book).pack(fill="x")
-
-        # Show an instruction message.
-        self.update_status = self.create_status_message(self.update_page, "Search or select a book record below.")
-
-        # Show the table title.
-        self.label(self.update_page, "BOOK RECORDS", 11, True).pack(anchor="w", padx=20, pady=(5, 5))
-
-        # Create the Book ID search bar.
-        self.update_search_var = self.create_search_bar(self.update_page, self.search_update_book)
+        # Show the table title and Book ID search in one row.
+        self.update_search_var = self.create_search_bar(
+            self.update_page, self.search_update_book,
+            heading="BOOK RECORDS", compact=True
+        )
 
         # Create the Update table.
-        self.update_tree = self.create_book_table(self.update_page)
+        self.update_tree = self.create_book_table(self.update_page, horizontal_scroll=True)
 
         # Allow users to select a book from the table.
         self.update_tree.bind("<<TreeviewSelect>>", self.select_update_registration)
@@ -472,29 +520,28 @@ class BookRegistrationModule:
     def create_delete_page(self):
         """Create the Delete Book page."""
 
-        self.create_page_heading(self.delete_page, "DELETE BOOK", "Search for a book and remove it from the library.")
+        self.create_page_heading(
+            self.delete_page, "DELETE BOOK",
+            "Search for a book and remove it from the library.", compact=True
+        )
 
         # Create the book information form.
-        self.delete_entries = self.create_book_form(self.delete_page)
+        self.delete_entries = self.create_book_form(self.delete_page, compact=True)
 
-        # Create the Delete button area.
-        delete_actions = tk.Frame(self.delete_page, bg=WHITE)
-        delete_actions.pack(fill="x", padx=18, pady=(0, 5))
+        # Show the current status beside the Delete Book button.
+        self.delete_status = self.create_status_action_row(
+            self.delete_page, "Search or select a book record below.",
+            "Delete Book", self.delete_book
+        )
 
-        # Create the Delete Book button.
-        self.create_action_button(delete_actions, "Delete Book", self.delete_book).pack(fill="x")
-
-        # Show an instruction message.
-        self.delete_status = self.create_status_message(self.delete_page, "Search or select a book record below.")
-
-        # Show the table title.
-        self.label(self.delete_page, "BOOK RECORDS", 11, True).pack(anchor="w", padx=20, pady=(5, 5))
-
-        # Create the Book ID search bar.
-        self.delete_search_var = self.create_search_bar(self.delete_page, self.search_delete_book)
+        # Show the table title and Book ID search in one row.
+        self.delete_search_var = self.create_search_bar(
+            self.delete_page, self.search_delete_book,
+            heading="BOOK RECORDS", compact=True
+        )
 
         # Create the Delete table.
-        self.delete_tree = self.create_book_table(self.delete_page)
+        self.delete_tree = self.create_book_table(self.delete_page, horizontal_scroll=True)
 
         # Allow users to select a book from the table.
         self.delete_tree.bind("<<TreeviewSelect>>", self.select_delete_registration)
