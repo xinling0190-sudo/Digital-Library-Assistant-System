@@ -259,14 +259,14 @@
       "borrower": "Lee",
       "borrowed_at": "2026-11-09T18:57:40+08:00",
       "due_at": "2026-11-23T18:57:40+08:00",
-      "returned_at": "",
-      "overdue_days": 0,
-      "fine": "0.00",
-      "cash_received": "0.00",
-      "change": "0.00",
-      "payment_status": "Not Due",
+      "returned_at": "2026-12-11T12:24:06+08:00",
+      "overdue_days": 18,
+      "fine": "9.00",
+      "cash_received": "10.00",
+      "change": "1.00",
+      "payment_status": "Paid",
       "outstanding_fine": "0.00",
-      "paid_at": ""
+      "paid_at": "2026-12-11T12:24:06+08:00"
     },
     {
       "book_id": "M02",

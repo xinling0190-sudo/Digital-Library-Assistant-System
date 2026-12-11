@@ -191,7 +191,123 @@ class BookReturnModule:
             ):
                 self.label(box, item, 10, item.startswith("Payment Status")).pack(pady=2)
 
+            self.button(
+                box, "DOWNLOAD PDF",
+                lambda: self.download_payment_receipt(
+                    book_id, title, fine, cash, change, paid_at
+                )
+            ).pack(fill="x", pady=(10, 0))
             self.button(box, "CLOSE RECEIPT", receipt.destroy).pack(fill="x", pady=(10, 0))
+
+        def download_payment_receipt(self, book_id, title, fine, cash, change, paid_at):
+            """Save the displayed fine receipt as a one-page PDF."""
+            filename = f"fine_receipt_{book_id}_{paid_at:%Y%m%d_%H%M%S}.pdf"
+            file_path = filedialog.asksaveasfilename(
+                title="Save Fine Receipt",
+                initialfile=filename,
+                defaultextension=".pdf",
+                filetypes=(("PDF files", "*.pdf"), ("All files", "*.*"))
+            )
+            if not file_path:
+                return
+
+            receipt_lines = (
+                "LIBRARY PAYMENT RECEIPT",
+                f"Book ID: {book_id}",
+                f"Title: {title}",
+                f"Payment Date: {paid_at:%d/%m/%Y %I:%M %p}",
+                f"Fine: RM{fine:.2f}",
+                f"Cash Received: RM{cash:.2f}",
+                f"Change: RM{change:.2f}",
+                "Payment Status: PAID",
+                "Outstanding Fine: RM0.00",
+                "Book Status: Available",
+            )
+            try:
+                pdf = self.create_receipt_pdf(receipt_lines)
+            except UnicodeEncodeError:
+                messagebox.showerror(
+                    "Unsupported Characters",
+                    "The receipt contains characters that cannot be represented "
+                    "by the built-in PDF font.",
+                    parent=self.root
+                )
+                return
+
+            try:
+                Path(file_path).write_bytes(pdf)
+            except OSError as error:
+                messagebox.showerror(
+                    "Save Failed", f"Could not save the receipt PDF:\n{error}",
+                    parent=self.root
+                )
+                return
+
+            messagebox.showinfo(
+                "Receipt Saved", f"Fine receipt saved to:\n{file_path}",
+                parent=self.root
+            )
+
+        @staticmethod
+        def create_receipt_pdf(receipt_lines):
+            """Build a simple PDF without requiring an additional package."""
+            def pdf_text(value):
+                encoded = str(value).encode("cp1252")
+                escaped = bytearray(b"(")
+                for byte in encoded:
+                    if byte in (ord("("), ord(")"), ord("\\")):
+                        escaped.append(ord("\\"))
+                        escaped.append(byte)
+                    elif byte < 32 or byte > 126:
+                        escaped.extend(f"\\{byte:03o}".encode("ascii"))
+                    else:
+                        escaped.append(byte)
+                escaped.append(ord(")"))
+                return bytes(escaped)
+
+            commands = [
+                b"BT",
+                b"/F1 16 Tf",
+                b"72 730 Td",
+                pdf_text(receipt_lines[0]),
+                b"Tj",
+                b"/F1 11 Tf",
+            ]
+            for line in receipt_lines[1:]:
+                commands.extend((b"0 -28 Td", pdf_text(line), b"Tj"))
+            commands.append(b"ET")
+            content = b"\n".join(commands)
+
+            objects = [
+                b"<< /Type /Catalog /Pages 2 0 R >>",
+                b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+                (b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+                 b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>"),
+                b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+                b"/Encoding /WinAnsiEncoding >>",
+                (b"<< /Length " + str(len(content)).encode("ascii")
+                 + b" >>\nstream\n" + content + b"\nendstream"),
+            ]
+
+            pdf = bytearray(b"%PDF-1.4\n")
+            offsets = [0]
+            for number, body in enumerate(objects, start=1):
+                offsets.append(len(pdf))
+                pdf.extend(
+                    f"{number} 0 obj\n".encode("ascii")
+                    + body + b"\nendobj\n"
+                )
+
+            xref_offset = len(pdf)
+            pdf.extend(f"xref\n0 {len(objects) + 1}\n".encode("ascii"))
+            pdf.extend(b"0000000000 65535 f \n")
+            for offset in offsets[1:]:
+                pdf.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
+            pdf.extend(
+                f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\n"
+                f"startxref\n{xref_offset}\n%%EOF\n".encode("ascii")
+            )
+            return bytes(pdf)
 
         def finalize_return(self, book, now, days, fine, cash, change):
             """Save payment history and return the book; never erase original fine amounts."""
