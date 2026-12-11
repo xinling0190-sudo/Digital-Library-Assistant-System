@@ -331,6 +331,8 @@ class BookReturnModule:
                 words = str(value).split()
                 lines = []
                 current = ""
+
+                # Build lines by adding words until the line exceeds the character limit, then start a new line.
                 for word in words:
                     candidate = word if not current else f"{current} {word}"
                     if len(candidate) <= limit:
@@ -343,6 +345,7 @@ class BookReturnModule:
                     lines.append(current)
                 return lines or [""]
 
+            # Create the PDF content stream with a light blue header, the receipt title, and the receipt details, including book information and payment status.
             commands = [
                 b"q",
                 b"0.078 0.255 0.447 rg",
@@ -353,7 +356,7 @@ class BookReturnModule:
                 b"0.78 0.86 0.92 RG",
                 b"72 682 m 540 682 l S",
             ]
-
+            # Start at y=650 and process each line of the receipt, wrapping long titles and formatting labels and values appropriately.
             y = 650
             for line in receipt_lines[1:]:
                 if line.startswith("Title: "):
@@ -382,8 +385,10 @@ class BookReturnModule:
                     commands.append(text(72, y, 10, label, "F2"))
                     commands.append(text(175, y, 11, value))
 
+                # Decrease y by 34 for the next line, ensuring proper spacing between lines in the PDF.
                 y -= 34
-
+                
+            # Add a footer line and a note indicating that the receipt is read-only, then join all commands into a single content stream for the PDF.
             commands.extend((
                 b"0.78 0.86 0.92 RG",
                 b"72 70 m 540 70 l S",
