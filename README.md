@@ -19,7 +19,7 @@ No third-party Python packages are required.
 ## Installation
 
 1. Clone or download this repository.
-2. To run in Visual Studio Code, open the `Source Code` folder, open `main.py`, and click **Run Python File**.
+2. To run in Visual Studio Code, open the `Source code` folder, open `main.py`, and click **Run Python File**.
 3. Alternatively, open a terminal in the project directory and verify Python is available:
 
    ```powershell
@@ -29,7 +29,7 @@ No third-party Python packages are required.
 4. From the terminal, start the application:
 
    ```powershell
-   cd ".\Source Code"
+   cd ".\Source code"
    python main.py
    ```
 
@@ -37,7 +37,7 @@ The application window should open automatically.
 
 ## First-Time Login
 
-If `Source Code/library_staff.json` does not exist, the login screen offers staff account creation:
+If `Source code/library_staff.json` does not exist, the login screen offers staff account creation:
 
 1. Enter a staff name.
 2. Enter a password containing at least 8 characters.
@@ -71,8 +71,8 @@ Use **Summary & Reporting** to view the total number of registered, available, b
 
 The application keeps local data beside the source files:
 
-- `Source Code/library_data.json` - registered books, next Book ID, and borrowing, return, fine, and payment records
-- `Source Code/library_staff.json` - staff account names, salts, and password hashes; passwords are not stored in plain text
+- `Source code/library_data.json` - registered books, next Book ID, and borrowing, return, fine, and payment records
+- `Source code/library_staff.json` - staff account names, salts, and password hashes; passwords are not stored in plain text
 
 Keep backups of these files, especially `library_data.json`, before moving or reinstalling the application.
 
@@ -81,7 +81,7 @@ Keep backups of these files, especially `library_data.json`, before moving or re
 ```text
 Digital-Library-Assistant-System/
 |-- README.md
-`-- Source Code/
+`-- Source code/
     |-- main.py
     |-- library_common.py
     |-- book_registration.py
@@ -95,7 +95,7 @@ Digital-Library-Assistant-System/
 
 ## Troubleshooting
 
-- **The application does not start:** Open a terminal in the `Source Code` folder, run `python main.py`, and check for errors. Confirm that Python and Tkinter are available.
+- **The application does not start:** Open a terminal in the `Source code` folder, run `python main.py`, and check for errors. Confirm that Python and Tkinter are available.
 - **Login fails:** Check the staff name and password. If `library_staff.json` exists, use its existing account; setup is available only when the file is absent.
 - **The data file cannot be read:** Back up `library_data.json`, confirm it contains valid JSON, and restore a known-good copy.
 - **An export fails:** Choose a destination folder that exists and is writable.
