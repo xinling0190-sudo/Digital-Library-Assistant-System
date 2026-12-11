@@ -275,7 +275,7 @@ class LibraryInventoryModule:
                               (str(active_loan.get("due_at", ""))
                                if active_loan else ""))
         
-                    # If Due Date is missing, calculate it from the 3-day loan period.
+                    # If the due date is missing, calculate it using the configured loan period.
                     if not due_at and borrowed_at:
                         try:
                             due_at = (datetime.fromisoformat(borrowed_at) +
