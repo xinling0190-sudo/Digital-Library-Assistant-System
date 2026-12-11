@@ -28,8 +28,8 @@
       "category": "Novel",
       "status": "Borrowed",
       "borrower": "Lee",
-      "borrowed_at": "2026-12-11T16:31:13+08:00",
-      "due_at": "2026-12-25T16:31:13+08:00"
+      "borrowed_at": "2026-11-11T16:31:13+08:00",
+      "due_at": "2026-11-25T16:31:13+08:00"
     },
     {
       "id": "M05",
@@ -347,8 +347,8 @@
       "book_id": "M04",
       "title": "ORV",
       "borrower": "Lee",
-      "borrowed_at": "2026-12-11T16:31:13+08:00",
-      "due_at": "2026-12-25T16:31:13+08:00",
+      "borrowed_at": "2026-11-11T16:31:13+08:00",
+      "due_at": "2026-11-25T16:31:13+08:00",
       "returned_at": "",
       "overdue_days": 0,
       "fine": "0.00",
