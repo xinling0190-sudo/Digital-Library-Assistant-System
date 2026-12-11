@@ -230,7 +230,7 @@ class BookReturnModule:
             self.button(box, "CLOSE RECEIPT", receipt.destroy).pack(fill="x", pady=(10, 0))
 
         def download_payment_receipt(self, book_id, title, fine, cash, change, paid_at):
-            """Save the displayed fine receipt as a one-page PDF."""
+            """Save the displayed fine receipt as a neat, read-only PDF."""
             # Ask the user where to save the PDF file, with a default filename based on the book ID and payment timestamp.
             filename = f"fine_receipt_{book_id}_{paid_at:%Y%m%d_%H%M%S}.pdf"
             file_path = filedialog.asksaveasfilename(
@@ -278,16 +278,28 @@ class BookReturnModule:
                 )
                 return
 
+            # Mark the downloaded file read-only. This prevents accidental or
+            # ordinary edits in PDF viewers and file managers.
+            try:
+                os.chmod(file_path, 0o444)
+            except OSError as error:
+                messagebox.showwarning(
+                    "Read-Only Protection",
+                    f"The PDF was saved, but read-only protection could not be "
+                    f"applied:\n{error}",
+                    parent=self.root
+                )
+
             # If the PDF is successfully saved, inform the user of the successful save operation and the location of the saved file.
             messagebox.showinfo(
-                "Receipt Saved", f"Fine receipt saved to:\n{file_path}",
+                "Receipt Saved",
+                f"Fine receipt saved as read-only PDF:\n{file_path}",
                 parent=self.root
             )
 
         @staticmethod
-
         def create_receipt_pdf(receipt_lines):
-            """Build a simple PDF without requiring an additional package."""
+            """Build a neat one-page PDF without requiring an additional package."""
             def pdf_text(value):
                 """Escape text for PDF content stream; use WinAnsiEncoding for built-in Helvetica font."""
                 encoded = str(value).encode("cp1252")
@@ -304,19 +316,79 @@ class BookReturnModule:
                 escaped.append(ord(")"))
                 return bytes(escaped)
 
-            # Create the PDF content stream with text commands for each line of the receipt, setting the font and position for each line.
+            def text(x, y, size, value, font="F1"):
+                """Create one positioned text command."""
+                return (
+                    b"BT\n/" + font.encode("ascii") + b" " +
+                    str(size).encode("ascii") + b" Tf\n" +
+                    str(x).encode("ascii") + b" " +
+                    str(y).encode("ascii") + b" Td\n" +
+                    pdf_text(value) + b" Tj\nET"
+                )
+
+            def wrap_text(value, limit=62):
+                """Wrap long book titles into short PDF lines."""
+                words = str(value).split()
+                lines = []
+                current = ""
+                for word in words:
+                    candidate = word if not current else f"{current} {word}"
+                    if len(candidate) <= limit:
+                        current = candidate
+                    else:
+                        if current:
+                            lines.append(current)
+                        current = word
+                if current:
+                    lines.append(current)
+                return lines or [""]
+
             commands = [
-                b"BT",
-                b"/F1 16 Tf",
-                b"72 730 Td",
-                pdf_text(receipt_lines[0]),
-                b"Tj",
-                b"/F1 11 Tf",
+                b"q",
+                b"0.078 0.255 0.447 rg",
+                b"0 696 612 96 re f",
+                b"Q",
+                text(72, 742, 16, "DIGITAL LIBRARY ASSISTANT SYSTEM", "F2"),
+                text(72, 716, 20, receipt_lines[0], "F2"),
+                b"0.78 0.86 0.92 RG",
+                b"72 682 m 540 682 l S",
             ]
-            # Add each subsequent line of the receipt to the PDF content stream, adjusting the vertical position for each line.
+
+            y = 650
             for line in receipt_lines[1:]:
-                commands.extend((b"0 -28 Td", pdf_text(line), b"Tj"))
-            commands.append(b"ET")
+                if line.startswith("Title: "):
+                    title_value = line.split(": ", 1)[1]
+                    title_lines = wrap_text(title_value)
+                    commands.append(text(72, y, 10, "Title", "F2"))
+                    for offset, title_line in enumerate(title_lines):
+                        commands.append(text(175, y - (offset * 16), 11, title_line))
+                    y -= max(34, len(title_lines) * 16 + 18)
+                    continue
+
+                label, separator, value = line.partition(": ")
+                if not separator:
+                    label, value = line, ""
+
+                if label == "Payment Status":
+                    commands.extend((
+                        b"q",
+                        b"0.83 0.93 0.86 rg",
+                        b"72 " + str(y - 12).encode("ascii") + b" 468 30 re f",
+                        b"Q",
+                    ))
+                    commands.append(text(82, y, 11, "Payment Status", "F2"))
+                    commands.append(text(405, y, 11, value, "F2"))
+                else:
+                    commands.append(text(72, y, 10, label, "F2"))
+                    commands.append(text(175, y, 11, value))
+
+                y -= 34
+
+            commands.extend((
+                b"0.78 0.86 0.92 RG",
+                b"72 70 m 540 70 l S",
+                text(72, 48, 9, "Official payment receipt - this document is read-only"),
+            ))
             content = b"\n".join(commands)
 
             # Define the PDF objects for the catalog, pages, page content, font, and content stream, including the length of the content stream.
@@ -324,8 +396,10 @@ class BookReturnModule:
                 b"<< /Type /Catalog /Pages 2 0 R >>",
                 b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
                 (b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
-                 b"/Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>"),
+                 b"/Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>"),
                 b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+                b"/Encoding /WinAnsiEncoding >>",
+                b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
                 b"/Encoding /WinAnsiEncoding >>",
                 (b"<< /Length " + str(len(content)).encode("ascii")
                  + b" >>\nstream\n" + content + b"\nendstream"),

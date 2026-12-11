@@ -16,10 +16,10 @@
       "title": "Melissa",
       "author": "Settelar",
       "category": "Novel",
-      "status": "Borrowed",
-      "borrower": "Lee",
-      "borrowed_at": "2026-11-11T05:52:21+08:00",
-      "due_at": "2026-11-25T05:52:21+08:00"
+      "status": "Available",
+      "borrower": "",
+      "borrowed_at": "",
+      "due_at": ""
     },
     {
       "id": "M04",
@@ -334,14 +334,14 @@
       "borrower": "Lee",
       "borrowed_at": "2026-11-11T05:52:21+08:00",
       "due_at": "2026-11-25T05:52:21+08:00",
-      "returned_at": "",
-      "overdue_days": 0,
-      "fine": "0.00",
-      "cash_received": "0.00",
-      "change": "0.00",
-      "payment_status": "Not Due",
+      "returned_at": "2026-12-12T01:55:30+08:00",
+      "overdue_days": 17,
+      "fine": "8.50",
+      "cash_received": "13.00",
+      "change": "4.50",
+      "payment_status": "Paid",
       "outstanding_fine": "0.00",
-      "paid_at": ""
+      "paid_at": "2026-12-12T01:55:30+08:00"
     },
     {
       "book_id": "M04",
